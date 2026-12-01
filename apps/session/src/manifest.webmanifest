@@ -1,7 +1,7 @@
 {
-  "name": "Volume",
-  "short_name": "Volume",
-  "description": "Log climbing volume by grade: attempts, flashes and sends.",
+  "name": "Session",
+  "short_name": "Session",
+  "description": "Log a climbing session by grade: attempts, flashes and sends.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

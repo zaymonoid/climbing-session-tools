@@ -1,0 +1,8 @@
+{
+  "name": "web",
+  "private": true,
+  "scripts": {
+    "build": "rm -rf dist && cp -R src dist",
+    "dev": "npx --yes serve src"
+  }
+}

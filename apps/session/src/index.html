@@ -243,6 +243,12 @@ document.addEventListener('visibilitychange', () => document.visibilityState ===
 render()
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')
+
+// Ask the browser not to evict our data under storage pressure. Granted silently for installed apps;
+// harmless if refused. Retried after the first log since some browsers want prior engagement.
+const persist = () => navigator.storage?.persist?.().catch(() => {})
+persist()
+$('grades').addEventListener('click', persist, { once: true })
 </script>
 </body>
 </html>

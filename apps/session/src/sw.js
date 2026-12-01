@@ -1,5 +1,5 @@
 // Offline support: serve the app shell from cache, refresh it in the background when online.
-const CACHE = 'session-v1'
+const CACHE = 'session-v2'
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png']
 
 self.addEventListener('install', e => {

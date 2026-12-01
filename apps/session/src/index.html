@@ -12,29 +12,32 @@
 <meta name="apple-mobile-web-app-title" content="Session">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f6f4f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151312" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d11" media="(prefers-color-scheme: dark)">
 <style>
   :root{
-    --bg:#f6f4f1;--fg:#1c1917;--card:#fff;--line:#e8e4df;--muted:#6b645e;--subtle:#a39b93;--chip:#f0ece7;
-    --attempt:#8a817a;--attempt-bg:#ece8e3;
-    --flash:#e8a21a;--flash-ink:#2a1d02;
-    --send:#2f9e6a;--send-ink:#fff;
-    --brand:#d97757;--radius:14px;--font:system-ui,-apple-system,"Segoe UI",sans-serif;
+    --bg:#f3f5f8;--fg:#0e1116;--card:#fff;--line:#e1e5eb;--muted:#5b6472;--subtle:#97a0ad;--chip:#eaeef3;
+    --attempt:#7c8696;--attempt-bg:#e9edf2;
+    --flash:#eab308;--send:#16a34a;
+    --brand:#2563eb;--radius:14px;--font:system-ui,-apple-system,"Segoe UI",sans-serif;
   }
   @media (prefers-color-scheme:dark){:root{
-    --bg:#151312;--fg:#f3f0ec;--card:#201d1b;--line:#322e2b;--muted:#a59d95;--subtle:#71695f;--chip:#2a2623;
-    --attempt:#b3aaa1;--attempt-bg:#2e2a27;
-    --flash:#f2b53a;--flash-ink:#241800;
-    --send:#3fbf83;--send-ink:#06170e;
+    --bg:#0b0d11;--fg:#eef1f5;--card:#151920;--line:#252b35;--muted:#9aa4b2;--subtle:#626b78;--chip:#1e232c;
+    --attempt:#a3adbb;--attempt-bg:#1f252e;
+    --flash:#facc15;--send:#22c55e;
+    --brand:#3b82f6;
   }}
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 var(--font);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;overscroll-behavior-y:none}
   .w{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 88px) calc(env(safe-area-inset-left) + 12px);display:flex;flex-direction:column;gap:12px}
-  .h{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px}
-  .h b{font-size:20px;letter-spacing:-.01em}
+  .h{display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+  .h b{display:block;font-size:20px;letter-spacing:-.01em}
   .h span{color:var(--subtle);font-size:13px}
+  .timer{text-align:right}
+  .timer b{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:0}
+  .timer.live b{color:var(--brand)}
+  .timer.idle b{color:var(--subtle)}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
   .stat i{display:block;font-style:normal;font-size:10px;font-weight:600;color:var(--subtle);text-transform:uppercase;letter-spacing:.06em}
@@ -54,7 +57,9 @@
   .pulse{animation:pulse .5s ease-out}
   @keyframes pulse{0%{background:color-mix(in srgb,var(--brand) 22%,transparent)}100%{background:transparent}}
   .sub{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:600;color:var(--subtle);text-transform:uppercase;letter-spacing:.06em;margin:8px 4px 0}
-  .legend{display:flex;gap:10px;text-transform:none;letter-spacing:0;font-weight:500}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:11px;color:var(--subtle)}
+  .foot #ht{font-weight:600;color:var(--muted)}
+  .legend{display:flex;gap:12px;margin-left:auto;font-weight:500}
   .legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:var(--c)}
   .hist{padding:14px 12px 10px}
   .bars{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;align-items:end;height:150px}
@@ -64,32 +69,33 @@
   .seg.f{background:var(--flash)} .seg.s{background:var(--send)} .seg.a{background:var(--attempt);opacity:.45}
   .xl{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
   .xl span{text-align:center;font-size:11px;font-weight:600;color:var(--muted)}
-  .hist .empty{height:150px;display:grid;place-items:center}
+  .hist .empty{height:150px;display:grid;place-items:center;padding:0}
   .past .p{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 12px;border-top:1px solid var(--line);border-radius:0;text-align:left;font-size:14px}
   .past .p:first-child{border-top:0}
   .past .p span{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
   .past .p.on{background:var(--chip)}
   .empty{padding:14px 12px;font-size:13px;color:var(--subtle)}
   .dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 12px);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-  .dock button{display:block;width:100%;max-width:496px;margin:0 auto;height:50px;background:var(--card);border:1px solid var(--line);font-size:15px;font-weight:600}
+  .dock .in{display:grid;grid-template-columns:1fr 2fr;gap:8px;max-width:496px;margin:0 auto}
+  .dock button{height:50px;background:var(--card);border:1px solid var(--line);font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+  .dock button.ok{color:var(--send)}
   .dock button:disabled{color:var(--subtle);transform:none;filter:none;cursor:default}
 </style>
 </head>
 <body>
 <div class="w">
-  <div class="h"><b>Session</b><span id="d"></span></div>
+  <div class="h"><div><b>Session</b><span id="d"></span></div><div class="timer" id="timer"><b id="tt"></b><span id="ts"></span></div></div>
   <div class="stats" id="stats"></div>
   <div class="card" id="grades"></div>
-  <div class="sub"><span id="ht">Grades this session</span><span class="legend"><span style="--c:var(--flash)">Flash</span><span style="--c:var(--send)">Send</span><span style="--c:var(--attempt)">Attempt</span></span></div>
-  <div class="card hist" id="hist"></div>
+  <div class="card hist"><div id="hist"></div><div class="foot"><span id="ht"></span><span class="legend"><span style="--c:var(--flash)">⚡ Flash</span><span style="--c:var(--send)">Send</span><span style="--c:var(--attempt)">Attempt</span></span></div></div>
   <div class="sub"><span>Past sessions</span></div>
   <div class="card past" id="past"></div>
 </div>
-<div class="dock"><button id="undo">Undo</button></div>
+<div class="dock"><div class="in"><button id="copy">Copy</button><button id="undo">Undo</button></div></div>
 <script>
 const KEY = 'volume.sessions.v1'
 const GRADES = [0, 1, 2, 3, 4, 5, 6, 7]
-const TYPES = [['attempt', 'Attempt', 'a'], ['flash', 'Flash', 'f'], ['send', 'Send', 's']]
+const TYPES = [['attempt', 'Attempt', 'a'], ['flash', '⚡ Flash', 'f'], ['send', 'Send', 's']]
 
 // One session per calendar day, keyed by local date: { "2026-12-01": [{ g, r, t }] }
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch { return {} } }
@@ -105,6 +111,46 @@ const summarize = log => {
 }
 
 const $ = id => document.getElementById(id)
+
+// The session clock runs from the first log of the day. After a long gap with nothing logged,
+// treat the session as over and freeze at first → last log.
+const IDLE_MS = 90 * 60 * 1000
+const clock = ms => { const m = Math.floor(ms / 60000), h = Math.floor(m / 60); return h ? `${h}h ${String(m % 60).padStart(2, '0')}m` : `${m}m` }
+const hms = ms => { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60; return `${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(s).padStart(2, '0')}` }
+const hhmm = t => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+const span = log => log.length ? { start: log[0].t, end: log[log.length - 1].t } : null
+
+function tick() {
+  const log = load()[today()] || [], sp = span(log), el = $('timer')
+  if (!sp) { el.className = 'timer idle'; $('tt').textContent = '0:00'; $('ts').textContent = 'Starts on first log'; return }
+  const ended = Date.now() - sp.end > IDLE_MS
+  el.className = 'timer ' + (ended ? 'idle' : 'live')
+  $('tt').textContent = hms((ended ? sp.end : Date.now()) - sp.start)
+  $('ts').textContent = ended ? `${hhmm(sp.start)}–${hhmm(sp.end)}` : `Since ${hhmm(sp.start)}`
+}
+
+function asText(day, log) {
+  const s = summarize(log), sp = span(log)
+  const date = new Date(day + 'T12:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const lines = [`Session · ${date}`]
+  if (sp) lines.push(`${hhmm(sp.start)}–${hhmm(sp.end)} (${clock(sp.end - sp.start)})`)
+  lines.push(`${s.total} climbs · ${s.sends} sends · ${s.flash} ${s.flash === 1 ? 'flash' : 'flashes'}${s.top == null ? '' : ' · top V' + s.top}`, '')
+  for (const g of GRADES) {
+    const p = summarize(log.filter(e => e.g === g))
+    if (!p.total) continue
+    const parts = [[p.flash, 'flash', 'flashes'], [p.send, 'send', 'sends'], [p.attempt, 'attempt', 'attempts']]
+      .filter(([n]) => n).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`)
+    lines.push(`V${g}: ${parts.join(', ')}`)
+  }
+  return lines.join('\n')
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true } catch {}
+  const ta = Object.assign(document.createElement('textarea'), { value: text })
+  document.body.append(ta); ta.select()
+  const ok = document.execCommand('copy'); ta.remove(); return ok
+}
 let viewing = null // a past day whose histogram is shown; null = today
 
 function histogram(log) {
@@ -136,14 +182,19 @@ function render(pulseGrade) {
   const last = log[log.length - 1]
   $('undo').disabled = !last
   $('undo').textContent = last ? `Undo ${last.r} · V${last.g}` : 'Undo'
+  const copyLog = viewing ? db[viewing] : log
+  $('copy').disabled = !copyLog.length
+  $('copy').textContent = viewing ? `Copy ${dayLabel(viewing)}` : 'Copy'
+  tick()
 
-  $('ht').textContent = viewing ? `Grades · ${dayLabel(viewing)}` : 'Grades this session'
+  $('ht').textContent = viewing ? dayLabel(viewing) : ''
   $('hist').innerHTML = histogram(viewing ? db[viewing] : log)
 
   const days = Object.keys(db).filter(d => d !== day && db[d].length).sort().reverse()
   $('past').innerHTML = days.length ? days.map(d => {
     const p = summarize(db[d])
-    return `<button class="p${d === viewing ? ' on' : ''}" data-day="${d}"><b>${dayLabel(d)}</b><span>${p.total} climbs · ${p.sends} sends${p.top == null ? '' : ' · top V' + p.top}</span></button>`
+    const sp = span(db[d])
+    return `<button class="p${d === viewing ? ' on' : ''}" data-day="${d}"><b>${dayLabel(d)}</b><span>${clock(sp.end - sp.start)} · ${p.total} climbs · ${p.sends} sends${p.top == null ? '' : ' · top V' + p.top}</span></button>`
   }).join('') : '<div class="empty">No past sessions yet</div>'
 }
 
@@ -163,7 +214,7 @@ $('past').addEventListener('click', e => {
   if (!b) return
   viewing = viewing === b.dataset.day ? null : b.dataset.day
   render()
-  $('hist').scrollIntoView({ behavior: 'smooth', block: 'center' })
+  $('hist').parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' })
 })
 
 $('undo').addEventListener('click', () => {
@@ -174,6 +225,18 @@ $('undo').addEventListener('click', () => {
   save(db)
   render()
 })
+
+$('copy').addEventListener('click', async () => {
+  const db = load(), day = viewing || today()
+  if (!db[day]?.length) return
+  const ok = await copyText(asText(day, db[day]))
+  const b = $('copy')
+  b.textContent = ok ? 'Copied' : 'Copy failed'
+  b.classList.toggle('ok', ok)
+  setTimeout(() => { b.classList.remove('ok'); render() }, 1400)
+})
+
+setInterval(tick, 1000)
 
 // Roll over to a new session if the app stays open past midnight or comes back from the background.
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && render())

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Volume</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Volume">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151312" media="(prefers-color-scheme: dark)">
+<style>
+  :root{
+    --bg:#f6f4f1;--fg:#1c1917;--card:#fff;--line:#e8e4df;--muted:#6b645e;--subtle:#a39b93;--chip:#f0ece7;
+    --attempt:#8a817a;--attempt-bg:#ece8e3;
+    --flash:#e8a21a;--flash-ink:#2a1d02;
+    --send:#2f9e6a;--send-ink:#fff;
+    --brand:#d97757;--radius:14px;--font:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#151312;--fg:#f3f0ec;--card:#201d1b;--line:#322e2b;--muted:#a59d95;--subtle:#71695f;--chip:#2a2623;
+    --attempt:#b3aaa1;--attempt-bg:#2e2a27;
+    --flash:#f2b53a;--flash-ink:#241800;
+    --send:#3fbf83;--send-ink:#06170e;
+  }}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 var(--font);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;overscroll-behavior-y:none}
+  .w{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 88px) calc(env(safe-area-inset-left) + 12px);display:flex;flex-direction:column;gap:12px}
+  .h{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px}
+  .h b{font-size:20px;letter-spacing:-.01em}
+  .h span{color:var(--subtle);font-size:13px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
+  .stat i{display:block;font-style:normal;font-size:10px;font-weight:600;color:var(--subtle);text-transform:uppercase;letter-spacing:.06em}
+  .stat b{font-size:22px;font-variant-numeric:tabular-nums;line-height:1.2}
+  .stat.f b{color:var(--flash)} .stat.s b{color:var(--send)}
+  .card{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--card)}
+  .r{display:grid;grid-template-columns:52px 1fr 1fr 1fr;gap:8px;align-items:center;padding:8px;border-top:1px solid var(--line)}
+  .r:first-child{border-top:0}
+  .g{font-weight:750;font-size:18px;font-variant-numeric:tabular-nums;text-align:center}
+  button{font:inherit;cursor:pointer;border:0;border-radius:11px;color:inherit;background:none;transition:transform .1s,filter .15s}
+  button:active{transform:scale(.93);filter:brightness(.92)}
+  .act{height:52px;font-size:14px;font-weight:600;position:relative}
+  .act.a{background:var(--attempt-bg);color:var(--fg)}
+  .act.f{background:color-mix(in srgb,var(--flash) 22%,var(--card));color:color-mix(in srgb,var(--flash) 70%,var(--fg))}
+  .act.s{background:color-mix(in srgb,var(--send) 20%,var(--card));color:color-mix(in srgb,var(--send) 75%,var(--fg))}
+  .act sup{position:absolute;top:5px;right:7px;font-size:10px;font-weight:700;opacity:.7;font-variant-numeric:tabular-nums}
+  .pulse{animation:pulse .5s ease-out}
+  @keyframes pulse{0%{background:color-mix(in srgb,var(--brand) 22%,transparent)}100%{background:transparent}}
+  .sub{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:600;color:var(--subtle);text-transform:uppercase;letter-spacing:.06em;margin:8px 4px 0}
+  .legend{display:flex;gap:10px;text-transform:none;letter-spacing:0;font-weight:500}
+  .legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:var(--c)}
+  .hist{padding:14px 12px 10px}
+  .bars{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;align-items:end;height:150px}
+  .col{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;gap:2px}
+  .col .v{font-size:11px;font-weight:600;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:2px}
+  .seg{border-radius:4px;transition:height .3s cubic-bezier(.34,1.3,.64,1)}
+  .seg.f{background:var(--flash)} .seg.s{background:var(--send)} .seg.a{background:var(--attempt);opacity:.45}
+  .xl{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+  .xl span{text-align:center;font-size:11px;font-weight:600;color:var(--muted)}
+  .hist .empty{height:150px;display:grid;place-items:center}
+  .past .p{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 12px;border-top:1px solid var(--line);border-radius:0;text-align:left;font-size:14px}
+  .past .p:first-child{border-top:0}
+  .past .p span{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+  .past .p.on{background:var(--chip)}
+  .empty{padding:14px 12px;font-size:13px;color:var(--subtle)}
+  .dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 12px);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+  .dock button{display:block;width:100%;max-width:496px;margin:0 auto;height:50px;background:var(--card);border:1px solid var(--line);font-size:15px;font-weight:600}
+  .dock button:disabled{color:var(--subtle);transform:none;filter:none;cursor:default}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="h"><b>Session</b><span id="d"></span></div>
+  <div class="stats" id="stats"></div>
+  <div class="card" id="grades"></div>
+  <div class="sub"><span id="ht">Grades this session</span><span class="legend"><span style="--c:var(--flash)">Flash</span><span style="--c:var(--send)">Send</span><span style="--c:var(--attempt)">Attempt</span></span></div>
+  <div class="card hist" id="hist"></div>
+  <div class="sub"><span>Past sessions</span></div>
+  <div class="card past" id="past"></div>
+</div>
+<div class="dock"><button id="undo">Undo</button></div>
+<script>
+const KEY = 'volume.sessions.v1'
+const GRADES = [0, 1, 2, 3, 4, 5, 6, 7]
+const TYPES = [['attempt', 'Attempt', 'a'], ['flash', 'Flash', 'f'], ['send', 'Send', 's']]
+
+// One session per calendar day, keyed by local date: { "2026-12-01": [{ g, r, t }] }
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch { return {} } }
+const save = db => localStorage.setItem(KEY, JSON.stringify(db))
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+const dayLabel = d => new Date(d + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
+
+const summarize = log => {
+  const by = r => log.filter(e => e.r === r).length
+  const flash = by('flash'), send = by('send'), attempt = by('attempt')
+  const sent = log.filter(e => e.r !== 'attempt')
+  return { flash, send, attempt, sends: flash + send, total: log.length, top: sent.length ? Math.max(...sent.map(e => e.g)) : null }
+}
+
+const $ = id => document.getElementById(id)
+let viewing = null // a past day whose histogram is shown; null = today
+
+function histogram(log) {
+  if (!log.length) return '<div class="empty">Log a climb to see the spread</div>'
+  const per = GRADES.map(g => summarize(log.filter(e => e.g === g)))
+  const max = Math.max(...per.map(p => p.total))
+  const h = n => `${(n / max) * 120}px`
+  return `<div class="bars">${per.map(p => `<div class="col">${p.total ? `<div class="v">${p.total}</div>` : ''}${
+    [['a', p.attempt], ['s', p.send], ['f', p.flash]].filter(([, n]) => n).map(([c, n]) => `<div class="seg ${c}" style="height:${h(n)}"></div>`).join('')
+  }</div>`).join('')}</div><div class="xl">${GRADES.map(g => `<span>V${g}</span>`).join('')}</div>`
+}
+
+function render(pulseGrade) {
+  const db = load(), day = today(), log = db[day] || []
+  if (viewing && !db[viewing]) viewing = null
+  const s = summarize(log)
+  $('d').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })
+  $('stats').innerHTML = [['Climbs', s.total, ''], ['Sends', s.sends, 's'], ['Flashes', s.flash, 'f'], ['Top', s.top == null ? '–' : 'V' + s.top, '']]
+    .map(([k, v, c]) => `<div class="stat ${c}"><i>${k}</i><b>${v}</b></div>`).join('')
+
+  $('grades').innerHTML = GRADES.map(g => {
+    const gs = summarize(log.filter(e => e.g === g))
+    const counts = { attempt: gs.attempt, flash: gs.flash, send: gs.send }
+    return `<div class="r${g === pulseGrade ? ' pulse' : ''}"><span class="g">V${g}</span>${
+      TYPES.map(([r, label, c]) => `<button class="act ${c}" data-g="${g}" data-r="${r}">${label}${counts[r] ? `<sup>${counts[r]}</sup>` : ''}</button>`).join('')
+    }</div>`
+  }).join('')
+
+  const last = log[log.length - 1]
+  $('undo').disabled = !last
+  $('undo').textContent = last ? `Undo ${last.r} · V${last.g}` : 'Undo'
+
+  $('ht').textContent = viewing ? `Grades · ${dayLabel(viewing)}` : 'Grades this session'
+  $('hist').innerHTML = histogram(viewing ? db[viewing] : log)
+
+  const days = Object.keys(db).filter(d => d !== day && db[d].length).sort().reverse()
+  $('past').innerHTML = days.length ? days.map(d => {
+    const p = summarize(db[d])
+    return `<button class="p${d === viewing ? ' on' : ''}" data-day="${d}"><b>${dayLabel(d)}</b><span>${p.total} climbs · ${p.sends} sends${p.top == null ? '' : ' · top V' + p.top}</span></button>`
+  }).join('') : '<div class="empty">No past sessions yet</div>'
+}
+
+$('grades').addEventListener('click', e => {
+  const b = e.target.closest('button[data-g]')
+  if (!b) return
+  const db = load(), day = today()
+  ;(db[day] ||= []).push({ g: +b.dataset.g, r: b.dataset.r, t: Date.now() })
+  save(db)
+  navigator.vibrate?.(10)
+  viewing = null
+  render(+b.dataset.g)
+})
+
+$('past').addEventListener('click', e => {
+  const b = e.target.closest('button[data-day]')
+  if (!b) return
+  viewing = viewing === b.dataset.day ? null : b.dataset.day
+  render()
+  $('hist').scrollIntoView({ behavior: 'smooth', block: 'center' })
+})
+
+$('undo').addEventListener('click', () => {
+  const db = load(), day = today()
+  if (!db[day]?.length) return
+  db[day].pop()
+  if (!db[day].length) delete db[day]
+  save(db)
+  render()
+})
+
+// Roll over to a new session if the app stays open past midnight or comes back from the background.
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && render())
+render()
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')
+</script>
+</body>
+</html>

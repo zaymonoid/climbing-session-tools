@@ -122,7 +122,7 @@ const span = log => log.length ? { start: log[0].t, end: log[log.length - 1].t }
 
 function tick() {
   const log = load()[today()] || [], sp = span(log), el = $('timer')
-  if (!sp) { el.className = 'timer idle'; $('tt').textContent = '0:00'; $('ts').textContent = 'Starts on first log'; return }
+  if (!sp) { el.className = 'timer idle'; $('tt').textContent = '0:00'; $('ts').textContent = ''; return }
   const ended = Date.now() - sp.end > IDLE_MS
   el.className = 'timer ' + (ended ? 'idle' : 'live')
   $('tt').textContent = hms((ended ? sp.end : Date.now()) - sp.start)

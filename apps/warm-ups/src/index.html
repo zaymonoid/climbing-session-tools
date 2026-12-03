@@ -47,8 +47,11 @@
   .r.open .b{-webkit-line-clamp:unset}
   .v{display:none;font-size:12px;margin-top:6px;color:var(--brand);text-decoration:none;font-weight:500}
   .r.open .v{display:inline-block}
-  .x{font-size:13px;color:var(--subtle-foreground);align-self:center;display:grid;place-items:center;width:40px;height:40px;margin:-11px -12px -11px -8px;border-radius:50%;cursor:pointer;transition:transform .2s}
-  .r.open .x{transform:rotate(180deg)}
+  .r.has{padding-right:0}
+  .x{flex:none;align-self:stretch;width:52px;margin:-10px 0;display:grid;place-items:center;color:var(--muted-foreground);cursor:pointer}
+  .x svg{box-sizing:content-box;padding:7px;border-radius:50%;background:var(--secondary);transition:transform .2s,background .15s}
+  .x:active svg{background:var(--muted)}
+  .r.open .x svg{transform:rotate(180deg)}
   button{font:inherit;font-size:13px;width:100%;padding:9px;border-radius:var(--radius);border:1px solid var(--border);background:var(--primary);color:var(--primary-foreground);cursor:pointer;display:flex;gap:6px;justify-content:center;align-items:center;transition:transform .15s,background .2s}
   button:active{transform:scale(.96)}
   button:disabled{background:var(--secondary);color:var(--muted-foreground);cursor:default;transform:none}
@@ -101,7 +104,7 @@ function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1
 function todays(){const r=mulberry(fnv(day)),a=[...D];for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,N)}
 document.getElementById('d').textContent=now.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
 const inner=d=>{const long=d.v||d.b&&d.b.length>45;
-  return {long,html:`<div class="c">✓</div><div class="m"><div class="t">${d.t}${d.g?`<span class="g">${d.g}</span>`:''}</div>${d.b?`<div class="b">${d.b}</div>`:''}${d.v?`<a class="v" href="${d.v}" target="_blank" rel="noopener">▶ See a demo</a>`:''}</div>${long?'<span class="x" aria-label="Show more">▾</span>':''}`}};
+  return {long,html:`<div class="c">✓</div><div class="m"><div class="t">${d.t}${d.g?`<span class="g">${d.g}</span>`:''}</div>${d.b?`<div class="b">${d.b}</div>`:''}${d.v?`<a class="v" href="${d.v}" target="_blank" rel="noopener">▶ See a demo</a>`:''}</div>${long?'<span class="x" role="button" aria-label="Show more"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>':''}`}};
 function settle(row,d){const {long,html}=inner(d);row.className='r land'+(long?' has':'');row.dataset.t=d.t;row.innerHTML=html}
 function untilMidnight(){const m=new Date();m.setHours(24,0,0,0);const s=Math.max(0,(m-new Date())/1000|0);return `${s/3600|0}h ${(s%3600)/60|0}m`}
 let locked=false;

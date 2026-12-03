@@ -45,11 +45,16 @@
   .b{font-size:12px;line-height:1.4;color:var(--muted-foreground);margin-top:2px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;animation:fade .3s .15s both}
   @keyframes fade{from{opacity:0}to{opacity:1}}
   .r.open .b{-webkit-line-clamp:unset}
+  .v{display:none;font-size:12px;margin-top:6px;color:var(--brand);text-decoration:none;font-weight:500}
+  .r.open .v{display:inline-block}
   .x{font-size:13px;color:var(--subtle-foreground);align-self:center;display:grid;place-items:center;width:40px;height:40px;margin:-11px -12px -11px -8px;border-radius:50%;cursor:pointer;transition:transform .2s}
   .r.open .x{transform:rotate(180deg)}
   button{font:inherit;font-size:13px;width:100%;padding:9px;border-radius:var(--radius);border:1px solid var(--border);background:var(--primary);color:var(--primary-foreground);cursor:pointer;display:flex;gap:6px;justify-content:center;align-items:center;transition:transform .15s,background .2s}
   button:active{transform:scale(.96)}
   button:disabled{background:var(--secondary);color:var(--muted-foreground);cursor:default;transform:none}
+  .more{background:none;border:0;color:var(--brand);font-weight:500;padding:6px;animation:enter .45s cubic-bezier(.34,1.56,.64,1) both}
+  .more:hover{text-decoration:underline}
+  .more[hidden]{display:none}
   .ic{display:inline-block}
   .spinning .ic{animation:spin .5s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -59,6 +64,7 @@
 <div class="w">
   <div class="h"><b>Today's drills</b><span id="d"></span></div>
   <div class="list" id="l"></div>
+  <button id="more" class="more" hidden></button>
   <button id="go"></button>
 </div>
 <script>
@@ -78,11 +84,15 @@ const D=[
  {t:"Pregrip every hold"},
  {t:"Toe stab",g:"Floor",b:"Stand ~2 ft from the wall on one leg. With the other foot, place your big toe on a foothold quietly, first time, then bring it back. 20 per foot. Harder: high or awkward holds."},
  {t:"Sloth / monkey",b:"Climb a problem as a sloth: slow and controlled but always moving, no real pauses. Then as a monkey: fast tempo, experimenting with different sequences."},
+ {t:"The robot",b:"On an easy climb, move one limb at a time and nothing else. Lift it, hover it, then place it. If you can't hover, your position is off: fix it first. Only shift your body while all four points are on.",v:"https://youtu.be/MSoKP919jxo?t=36"},
+ {t:"Pogoing limbs",b:"Climb a route four times, picking a different limb each lap. That limb never touches the wall; swing it to drive you to the next position. Aim to land a foot first rather than grabbing straight for a hand: the catch is smoother.",v:"https://youtu.be/MSoKP919jxo?t=230"},
  {t:"Low gear traverse",g:"Spray wall",b:"Stay at the bottom of the spray wall and traverse side to side, using every handhold with small moves. Falling off is fine."},
  {t:"Low gear full extension",g:"Spray wall",b:"Feet low, climb until your hands are nearly at full reach. Hold it and move hands 1–2 more times, then bring feet up and repeat. Slow, no cutting loose, rest 2–3 min."},
  {t:"Max velocity deadpoints",g:"Board",b:"On a 35–45° board, start matched on a jug and drive with your legs to near-max span. Stop as soon as speed drops."},
 ];
-const l=document.getElementById('l'),btn=document.getElementById('go');
+const l=document.getElementById('l'),btn=document.getElementById('go'),more=document.getElementById('more');
+const words=['','one','two','three','four','five'];
+const shown=new Set();let rolling=false;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const now=new Date();
 const day=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
@@ -90,9 +100,9 @@ function fnv(s){let h=0x811c9dc5;for(const ch of s){h^=ch.charCodeAt(0);h=Math.i
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function todays(){const r=mulberry(fnv(day)),a=[...D];for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,N)}
 document.getElementById('d').textContent=now.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
-const inner=d=>{const long=d.b&&d.b.length>45;
-  return {long,html:`<div class="c">✓</div><div class="m"><div class="t">${d.t}${d.g?`<span class="g">${d.g}</span>`:''}</div>${d.b?`<div class="b">${d.b}</div>`:''}</div>${long?'<span class="x" aria-label="Show more">▾</span>':''}`}};
-function settle(row,d){const {long,html}=inner(d);row.className='r land'+(long?' has':'');row.innerHTML=html}
+const inner=d=>{const long=d.v||d.b&&d.b.length>45;
+  return {long,html:`<div class="c">✓</div><div class="m"><div class="t">${d.t}${d.g?`<span class="g">${d.g}</span>`:''}</div>${d.b?`<div class="b">${d.b}</div>`:''}${d.v?`<a class="v" href="${d.v}" target="_blank" rel="noopener">▶ See a demo</a>`:''}</div>${long?'<span class="x" aria-label="Show more">▾</span>':''}`}};
+function settle(row,d){const {long,html}=inner(d);row.className='r land'+(long?' has':'');row.dataset.t=d.t;row.innerHTML=html}
 function untilMidnight(){const m=new Date();m.setHours(24,0,0,0);const s=Math.max(0,(m-new Date())/1000|0);return `${s/3600|0}h ${(s%3600)/60|0}m`}
 let locked=false;
 function lock(){locked=true;btn.disabled=true;btn.classList.remove('spinning');btn.textContent=`New drills in ${untilMidnight()}`}
@@ -100,26 +110,56 @@ function hidden(){
   l.innerHTML=Array.from({length:N},(_,i)=>i).map(i=>`<div class="r hidden" style="animation-delay:${i*60}ms"><div class="c">?</div><div class="m"><div class="bar" style="width:${[62,48,70,40,55][i]}%"></div></div></div>`).join('');
   btn.innerHTML='<span class="ic">✦</span> Reveal today\'s drills';
 }
-function reveal(){
-  btn.disabled=true;btn.classList.add('spinning');btn.innerHTML='<span class="ic">↻</span> Rolling…';
-  const pick=todays();
-  l.innerHTML=pick.map(()=>`<div class="r rolling" style="animation:none"><div class="c"></div><div class="m"><div class="t"></div></div></div>`).join('');
-  const rows=[...l.children];let left=N;
+// Today's list and ticks, kept in one localStorage record that is replaced on a new day.
+const KEY='warm-ups';
+function save(){
+  const rows=[...l.children].filter(r=>r.dataset.t);
+  try{localStorage.setItem(KEY,JSON.stringify({day,drills:rows.map(r=>r.dataset.t),done:rows.filter(r=>r.classList.contains('done')).map(r=>r.dataset.t)}))}catch{}
+}
+function restore(){
+  let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(!s||s.day!==day){localStorage.removeItem(KEY);return false}
+  const drills=s.drills.map(t=>D.find(d=>d.t===t)).filter(Boolean);
+  if(!drills.length)return false;
+  l.innerHTML=drills.map(d=>{const {long,html}=inner(d);return `<div class="r idle${long?' has':''}${s.done.includes(d.t)?' done':''}" data-t="${d.t.replace(/"/g,'&quot;')}">${html}</div>`}).join('');
+  drills.forEach(d=>shown.add(d.t));
+  lock();sync();return true;
+}
+function unseen(){return D.filter(d=>!shown.has(d.t))}
+function sync(){
+  const rows=[...l.children],n=Math.min(N,unseen().length);
+  more.hidden=!(locked&&!rolling&&n&&rows.every(r=>r.classList.contains('done')));
+  more.textContent=`Roll another ${words[n]}`;
+}
+function roll(pick,done){
+  rolling=true;more.hidden=true;pick.forEach(d=>shown.add(d.t));
+  l.insertAdjacentHTML('beforeend',pick.map(()=>`<div class="r rolling" style="animation:none"><div class="c"></div><div class="m"><div class="t"></div></div></div>`).join(''));
+  const rows=[...l.children].slice(-pick.length);let left=pick.length;
+  rows.at(-1).scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
   pick.forEach((d,i)=>{
     const row=rows[i],t=row.querySelector('.t'),dur=reduce?0:550+i*260,start=performance.now();let last;
     const tick=()=>{
       const el=performance.now()-start;
-      if(el>=dur){settle(row,d);if(--left===0)lock();return}
+      if(el>=dur){settle(row,d);if(--left===0){rolling=false;done();save();sync()}return}
       let n;do n=D[Math.random()*D.length|0].t;while(n===last);last=n;
       t.textContent=n;t.classList.remove('tick');void t.offsetWidth;t.classList.add('tick');
       setTimeout(tick,45+Math.pow(el/dur,2)*140);
     };tick();
   });
 }
-l.onclick=e=>{const r=e.target.closest('.r');if(!r||r.classList.contains('rolling')||r.classList.contains('hidden'))return;if(e.target.closest('.x'))r.classList.toggle('open');else r.classList.toggle('done')};
+function reveal(){
+  btn.disabled=true;btn.classList.add('spinning');btn.innerHTML='<span class="ic">↻</span> Rolling…';
+  l.innerHTML='';roll(todays(),lock);
+}
+function another(){
+  const a=unseen();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}
+  roll(a.slice(0,N),()=>{});
+}
+l.onclick=e=>{const r=e.target.closest('.r');if(!r||e.target.closest('a')||r.classList.contains('rolling')||r.classList.contains('hidden'))return;if(e.target.closest('.x'))r.classList.toggle('open');else{r.classList.toggle('done');save();sync()}};
+more.onclick=another;
 btn.onclick=()=>{if(!btn.disabled)reveal()};
 setInterval(()=>{if(locked)btn.textContent=`New drills in ${untilMidnight()}`},30000);
-hidden();
+if(!restore())hidden();
 </script>
 </body>
 </html>

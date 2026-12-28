@@ -1,5 +1,5 @@
 import { createStore } from 'jotai/vanilla'
-import { GRADES, TYPES, asText, clock, dayLabel, hms } from './session.js'
+import { GRADES, TYPES, asText, clock, count, dayLabel, hms, noun } from './session.js'
 import {
   copyResultAtom,
   dayAtom,
@@ -39,27 +39,22 @@ function renderTimer() {
   $('tt').textContent = t ? hms(t.elapsed) : '0:00'
 }
 
-// The results in bar order, matching the segments in index.html. Here a send is one that wasn't a flash.
-const MIX = [
-  ['flash', 'flash', 'flashes'],
-  ['send', 'send', 'sends'],
-  ['attempt', 'attempt', 'attempts'],
-]
-const plural = (n, one, many) => (n === 1 ? one : many)
+// Results in bar order, matching the segments in index.html.
+const MIX = ['flash', 'send', 'attempt']
 
 function renderSummary() {
   const s = get(summaryAtom)
   $('total').textContent = s.total
-    ? `${s.total} ${plural(s.total, 'climb', 'climbs')}${s.top == null ? '' : ' · top V' + s.top}`
+    ? `${count(s.total, 'climb')}${s.top == null ? '' : ' · top V' + s.top}`
     : 'Starts with your first climb'
-  MIX.forEach(([r], i) => {
+  MIX.forEach((r, i) => {
     const segment = $('mix').children[i]
     segment.classList.toggle('on', s[r] > 0)
     segment.style.flexGrow = s[r]
   })
   $('counts').innerHTML = MIX.map(
-    ([r, one, many]) =>
-      `<span class="${s[r] ? '' : 'none'}" style="--c: var(--${r})"><b>${s[r]}</b> ${plural(s[r], one, many)}</span>`,
+    (r) =>
+      `<span class="${s[r] ? '' : 'none'}" style="--c: var(--${r})"><b>${s[r]}</b> ${noun(s[r], r)}</span>`,
   ).join('')
 }
 
@@ -126,7 +121,7 @@ function renderPast() {
     get(pastAtom)
       .map(
         (p) =>
-          `<button class="p${p.day === viewing ? ' on' : ''}" data-day="${p.day}"><b>${dayLabel(p.day)}</b><span>${clock(p.end - p.start)} · ${p.total} climbs · ${p.sends} sends${p.top == null ? '' : ' · top V' + p.top}</span></button>`,
+          `<button class="p${p.day === viewing ? ' on' : ''}" data-day="${p.day}"><span><b>${dayLabel(p.day)}</b><br>${clock(p.end - p.start)}</span><span>${count(p.flash, 'flash')} · ${count(p.send, 'send')}<br>${count(p.total, 'climb')}${p.top == null ? '' : ' · top V' + p.top}</span></button>`,
       )
       .join('') || '<div class="empty">No past sessions yet</div>'
 }

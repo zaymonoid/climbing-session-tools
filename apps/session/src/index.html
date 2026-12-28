@@ -399,14 +399,20 @@
         border-top: 0;
       }
       .past .p b {
+        vertical-align: top;
+        font-size: 14px;
+        color: var(--text-primary);
         font-weight: 600;
         white-space: nowrap;
       }
       .past .p span {
         color: var(--text-secondary);
         font-size: 12px;
-        text-align: right;
+        line-height: 19px;
         font-variant-numeric: tabular-nums;
+      }
+      .past .p span:last-child {
+        text-align: right;
       }
       .past .p.on {
         background: var(--lit);

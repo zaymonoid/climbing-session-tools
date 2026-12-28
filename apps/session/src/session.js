@@ -18,6 +18,17 @@ export const dayLabel = (d) =>
     month: 'short',
   })
 
+// "1 flash", "2 flashes"
+const WORDS = {
+  climb: ['climb', 'climbs'],
+  flash: ['flash', 'flashes'],
+  send: ['send', 'sends'],
+  attempt: ['attempt', 'attempts'],
+}
+export const noun = (n, what) => WORDS[what][n === 1 ? 0 : 1]
+export const count = (n, what) => `${n} ${noun(n, what)}`
+
+// Each climb counts once: a flash is not also a send.
 export const summarize = (log) => {
   const by = (r) => log.filter((e) => e.r === r).length
   const flash = by('flash'),
@@ -28,7 +39,6 @@ export const summarize = (log) => {
     flash,
     send,
     attempt,
-    sends: flash + send,
     total: log.length,
     top: sent.length ? Math.max(...sent.map((e) => e.g)) : null,
   }
@@ -77,18 +87,12 @@ export function asText(day, log) {
   const lines = [`Session · ${date}`]
   if (sp) lines.push(`${hhmm(sp.start)}–${hhmm(sp.end)} (${clock(sp.end - sp.start)})`)
   lines.push(
-    `${s.total} climbs · ${s.sends} sends · ${s.flash} ${s.flash === 1 ? 'flash' : 'flashes'}${s.top == null ? '' : ' · top V' + s.top}`,
+    `${count(s.total, 'climb')} · ${count(s.flash, 'flash')} · ${count(s.send, 'send')}${s.top == null ? '' : ' · top V' + s.top}`,
     '',
   )
   for (const p of summarizeGrades(log)) {
     if (!p.total) continue
-    const parts = [
-      [p.flash, 'flash', 'flashes'],
-      [p.send, 'send', 'sends'],
-      [p.attempt, 'attempt', 'attempts'],
-    ]
-      .filter(([n]) => n)
-      .map(([n, one, many]) => `${n} ${n === 1 ? one : many}`)
+    const parts = ['flash', 'send', 'attempt'].filter((r) => p[r]).map((r) => count(p[r], r))
     lines.push(`V${p.g}: ${parts.join(', ')}`)
   }
   return lines.join('\n')

@@ -1,6 +1,8 @@
-// Offline support: serve the app shell from cache, refresh it in the background when online.
-// Bump CACHE when adding a file or changing the Jotai version. JOTAI must list every file index.html's import map leads to.
-const CACHE = 'session-v3'
+// Offline support. Each build is cached whole under its own version and never changed afterwards,
+// so the files on a phone always belong together. A new version installs in the background and
+// takes over the next time the app is opened from closed.
+const VERSION = 'dev' // replaced with a hash of src by build.js
+const CACHE = `session-${VERSION}`
 const CDN = 'https://esm.sh'
 const JOTAI = ['vanilla.mjs', 'vanilla/internals.mjs', 'vanilla/utils.mjs'].map(
   (f) => `${CDN}/jotai@3.1.1/es2022/${f}`,
@@ -9,22 +11,19 @@ const SHELL = [
   '/',
   '/main.js',
   '/state.js',
+  '/storage.js',
   '/session.js',
   '/manifest.webmanifest',
   '/favicon.svg',
   '/apple-touch-icon.png',
   '/icon-192.png',
   '/icon-512.png',
-  ...JOTAI,
 ]
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches
-      .open(CACHE)
-      .then((c) => c.addAll(SHELL))
-      .then(() => self.skipWaiting()),
-  )
+  // Skip the browser's own cache, which could hand back a file from the previous release.
+  const fresh = SHELL.map((url) => new Request(url, { cache: 'reload' }))
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([...fresh, ...JOTAI])))
 })
 
 self.addEventListener('activate', (e) => {
@@ -37,19 +36,13 @@ self.addEventListener('activate', (e) => {
 })
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || ![location.origin, CDN].includes(new URL(e.request.url).origin))
-    return
-  const key = e.request.mode === 'navigate' ? '/' : e.request
+  if (VERSION === 'dev' || e.request.method !== 'GET') return
+  if (![location.origin, CDN].includes(new URL(e.request.url).origin)) return
+  const ignoreSearch = e.request.mode === 'navigate'
   e.respondWith(
-    caches.open(CACHE).then(async (c) => {
-      const hit = await c.match(key)
-      const net = fetch(e.request)
-        .then((res) => {
-          if (res.ok) c.put(key, res.clone())
-          return res
-        })
-        .catch(() => hit)
-      return hit || net
-    }),
+    caches
+      .open(CACHE)
+      .then((c) => c.match(e.request, { ignoreSearch }))
+      .then((hit) => hit || fetch(e.request)),
   )
 })

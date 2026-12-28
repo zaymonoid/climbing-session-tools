@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "rm -rf dist && cp -R src dist",
+    "build": "node build.js",
     "dev": "npx --yes serve src",
     "lint": "oxlint --deny-warnings .",
     "fmt": "oxfmt .",

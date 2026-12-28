@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
 import { beforeEach, test } from 'node:test'
 import { createStore } from 'jotai/vanilla'
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
 const KEY = 'volume.sessions.v1'
 const saved = new Map()
@@ -85,4 +88,13 @@ test('climbs saved by another tab are kept, and shown on coming back', async () 
   assert.deepEqual(grades(), [1, 2])
   comeBack()
   assert.equal(a.get(a.summaryAtom).total, 2)
+})
+
+test('the service worker caches every file the app loads', () => {
+  const worker = read('../src/sw.js')
+  for (const file of readdirSync(new URL('../src', import.meta.url)))
+    if (file.endsWith('.js') && file !== 'sw.js') assert.ok(worker.includes(`'/${file}'`), file)
+  const { jotai } = JSON.parse(read('../package.json')).devDependencies
+  assert.ok(worker.includes(`jotai@${jotai}/`))
+  assert.equal(read('../src/index.html').split(`jotai@${jotai}/es2022/`).length, 3)
 })

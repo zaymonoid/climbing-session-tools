@@ -1,0 +1,95 @@
+// Pure session logic: no storage, no DOM.
+// A log is a day's climbs in order: [{ g: grade, r: result, t: time }]
+export const GRADES = [0, 1, 2, 3, 4, 5, 6, 7]
+export const TYPES = [
+  ['attempt', 'Attempt', 'a'],
+  ['flash', '⚡ Flash', 'f'],
+  ['send', 'Send', 's'],
+]
+
+export const dayKey = (time) => {
+  const d = new Date(time)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+export const dayLabel = (d) =>
+  new Date(d + 'T12:00').toLocaleDateString(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  })
+
+export const summarize = (log) => {
+  const by = (r) => log.filter((e) => e.r === r).length
+  const flash = by('flash'),
+    send = by('send'),
+    attempt = by('attempt')
+  const sent = log.filter((e) => e.r !== 'attempt')
+  return {
+    flash,
+    send,
+    attempt,
+    sends: flash + send,
+    total: log.length,
+    top: sent.length ? Math.max(...sent.map((e) => e.g)) : null,
+  }
+}
+
+// One summary per grade, in GRADES order.
+export const summarizeGrades = (log) =>
+  GRADES.map((g) => ({ g, ...summarize(log.filter((e) => e.g === g)) }))
+
+// The session clock runs from the first log of the day. After a long gap with nothing logged,
+// treat the session as over and freeze at first → last log.
+const IDLE_MS = 90 * 60 * 1000
+export const clock = (ms) => {
+  const m = Math.floor(ms / 60000),
+    h = Math.floor(m / 60)
+  return h ? `${h}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`
+}
+export const hms = (ms) => {
+  const t = Math.floor(ms / 1000),
+    h = Math.floor(t / 3600),
+    m = Math.floor(t / 60) % 60,
+    s = t % 60
+  return `${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(s).padStart(2, '0')}`
+}
+export const hhmm = (t) =>
+  new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+export const span = (log) => (log.length ? { start: log[0].t, end: log[log.length - 1].t } : null)
+
+// What the timer shows at `now`; null before the first climb.
+export const timer = (log, now) => {
+  const sp = span(log)
+  if (!sp) return null
+  const ended = now - sp.end > IDLE_MS
+  return { ...sp, ended, elapsed: (ended ? sp.end : now) - sp.start }
+}
+
+export function asText(day, log) {
+  const s = summarize(log),
+    sp = span(log)
+  const date = new Date(day + 'T12:00').toLocaleDateString(undefined, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+  const lines = [`Session · ${date}`]
+  if (sp) lines.push(`${hhmm(sp.start)}–${hhmm(sp.end)} (${clock(sp.end - sp.start)})`)
+  lines.push(
+    `${s.total} climbs · ${s.sends} sends · ${s.flash} ${s.flash === 1 ? 'flash' : 'flashes'}${s.top == null ? '' : ' · top V' + s.top}`,
+    '',
+  )
+  for (const p of summarizeGrades(log)) {
+    if (!p.total) continue
+    const parts = [
+      [p.flash, 'flash', 'flashes'],
+      [p.send, 'send', 'sends'],
+      [p.attempt, 'attempt', 'attempts'],
+    ]
+      .filter(([n]) => n)
+      .map(([n, one, many]) => `${n} ${n === 1 ? one : many}`)
+    lines.push(`V${p.g}: ${parts.join(', ')}`)
+  }
+  return lines.join('\n')
+}

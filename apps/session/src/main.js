@@ -1,0 +1,189 @@
+import { createStore } from 'jotai/vanilla'
+import { GRADES, TYPES, asText, clock, dayLabel, hhmm, hms } from './session.js'
+import {
+  copyResultAtom,
+  dayAtom,
+  gradesAtom,
+  lastClimbAtom,
+  logClimbAtom,
+  pastAtom,
+  refreshAtom,
+  shownAtom,
+  shownGradesAtom,
+  summaryAtom,
+  tickAtom,
+  timerAtom,
+  toggleDayAtom,
+  undoAtom,
+  viewingAtom,
+} from './state.js'
+
+const store = createStore()
+const { get, set } = store
+const $ = (id) => document.getElementById(id)
+
+// --- View: each function draws one part of the page from its atoms ---
+function renderDate() {
+  $('d').textContent = new Date(get(dayAtom) + 'T12:00').toLocaleDateString(undefined, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+  })
+}
+
+function renderTimer() {
+  const t = get(timerAtom)
+  $('timer').className = 'timer ' + (!t || t.ended ? 'idle' : 'live')
+  $('tt').textContent = t ? hms(t.elapsed) : '0:00'
+  $('ts').textContent = !t
+    ? ''
+    : t.ended
+      ? `${hhmm(t.start)}–${hhmm(t.end)}`
+      : `Since ${hhmm(t.start)}`
+}
+
+function renderStats() {
+  const s = get(summaryAtom)
+  $('stats').innerHTML = [
+    ['Climbs', s.total, ''],
+    ['Sends', s.sends, 's'],
+    ['Flashes', s.flash, 'f'],
+    ['Top', s.top == null ? '–' : 'V' + s.top, ''],
+  ]
+    .map(([k, v, c]) => `<div class="stat ${c}"><i>${k}</i><b>${v}</b></div>`)
+    .join('')
+}
+
+function renderGrades() {
+  $('grades').innerHTML = get(gradesAtom)
+    .map(
+      (p) =>
+        `<div class="r"><span class="g">V${p.g}</span>${TYPES.map(
+          ([r, label, c]) =>
+            `<button class="act ${c}" data-g="${p.g}" data-r="${r}">${label}${p[r] ? `<sup>${p[r]}</sup>` : ''}</button>`,
+        ).join('')}</div>`,
+    )
+    .join('')
+}
+
+function renderUndo() {
+  const last = get(lastClimbAtom)
+  $('undo').disabled = !last
+  $('undo').textContent = last ? `Undo ${last.r} · V${last.g}` : 'Undo'
+}
+
+function renderCopy() {
+  const viewing = get(viewingAtom),
+    result = get(copyResultAtom)
+  $('copy').disabled = !get(shownAtom).log.length
+  $('copy').classList.toggle('ok', result === 'ok')
+  $('copy').textContent =
+    result === 'ok'
+      ? 'Copied'
+      : result === 'failed'
+        ? 'Copy failed'
+        : viewing
+          ? `Copy ${dayLabel(viewing)}`
+          : 'Copy'
+}
+
+function histogram(per) {
+  const max = Math.max(...per.map((p) => p.total))
+  if (!max) return '<div class="empty">Log a climb to see the spread</div>'
+  const h = (n) => `${(n / max) * 120}px`
+  return `<div class="bars">${per
+    .map(
+      (p) =>
+        `<div class="col">${p.total ? `<div class="v">${p.total}</div>` : ''}${[
+          ['a', p.attempt],
+          ['s', p.send],
+          ['f', p.flash],
+        ]
+          .filter(([, n]) => n)
+          .map(([c, n]) => `<div class="seg ${c}" style="height:${h(n)}"></div>`)
+          .join('')}</div>`,
+    )
+    .join('')}</div><div class="xl">${GRADES.map((g) => `<span>V${g}</span>`).join('')}</div>`
+}
+
+function renderHistogram() {
+  const viewing = get(viewingAtom)
+  $('ht').textContent = viewing ? dayLabel(viewing) : ''
+  $('hist').innerHTML = histogram(get(shownGradesAtom))
+}
+
+function renderPast() {
+  const viewing = get(viewingAtom)
+  $('past').innerHTML =
+    get(pastAtom)
+      .map(
+        (p) =>
+          `<button class="p${p.day === viewing ? ' on' : ''}" data-day="${p.day}"><b>${dayLabel(p.day)}</b><span>${clock(p.end - p.start)} · ${p.total} climbs · ${p.sends} sends${p.top == null ? '' : ' · top V' + p.top}</span></button>`,
+      )
+      .join('') || '<div class="empty">No past sessions yet</div>'
+}
+
+// Draw now, and again whenever any of the atoms change.
+function draw(render, ...atoms) {
+  render()
+  atoms.forEach((a) => store.sub(a, render))
+}
+draw(renderDate, dayAtom)
+draw(renderTimer, timerAtom)
+draw(renderStats, summaryAtom)
+draw(renderGrades, gradesAtom)
+draw(renderUndo, lastClimbAtom)
+draw(renderCopy, shownAtom, copyResultAtom)
+draw(renderHistogram, shownGradesAtom)
+draw(renderPast, pastAtom, viewingAtom)
+
+// --- Events ---
+$('grades').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-g]')
+  if (!b) return
+  const g = +b.dataset.g
+  set(logClimbAtom, { g, r: b.dataset.r })
+  navigator.vibrate?.(10)
+  $('grades').children[GRADES.indexOf(g)].classList.add('pulse')
+})
+
+$('past').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-day]')
+  if (!b) return
+  set(toggleDayAtom, b.dataset.day)
+  $('hist').parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' })
+})
+
+$('undo').addEventListener('click', () => set(undoAtom))
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {}
+  const ta = Object.assign(document.createElement('textarea'), { value: text })
+  document.body.append(ta)
+  ta.select()
+  const ok = document.execCommand('copy')
+  ta.remove()
+  return ok
+}
+
+$('copy').addEventListener('click', async () => {
+  const { day, log } = get(shownAtom)
+  set(copyResultAtom, (await copyText(asText(day, log))) ? 'ok' : 'failed')
+  setTimeout(() => set(copyResultAtom, null), 1400)
+})
+
+setInterval(() => set(tickAtom), 1000)
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') set(refreshAtom)
+})
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')
+
+// Ask the browser not to evict our data under storage pressure. Granted silently for installed apps;
+// harmless if refused. Retried after the first log since some browsers want prior engagement.
+const persist = () => navigator.storage?.persist?.().catch(() => {})
+persist()
+$('grades').addEventListener('click', persist, { once: true })

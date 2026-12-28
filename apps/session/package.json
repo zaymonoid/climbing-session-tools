@@ -3,6 +3,9 @@
   "private": true,
   "scripts": {
     "build": "rm -rf dist && cp -R src dist",
-    "dev": "npx --yes serve src"
+    "dev": "npx --yes serve src",
+    "lint": "oxlint --deny-warnings .",
+    "fmt": "oxfmt .",
+    "fmt:check": "oxfmt --check ."
   }
 }

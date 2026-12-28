@@ -176,9 +176,17 @@ importers:
         specifier: ^2.11.13
         version: 2.11.13
 
-  apps/session: {}
+  apps/session:
+    devDependencies:
+      jotai:
+        specifier: 3.1.1
+        version: 3.1.1
 
-  apps/warm-ups: {}
+  apps/warm-ups:
+    devDependencies:
+      jotai:
+        specifier: 3.1.1
+        version: 3.1.1
 
 packages:
 
@@ -456,6 +464,18 @@ packages:
     cpu: [arm64]
     os: [win32]
 
+  jotai@3.1.1:
+    resolution: {integrity: sha512-OZATUSwNk0hUXpfLyJ8MfWB+nV0a6KeYMTbPKgycteYXB7RzS4wChhJdYM1ZSAxc3s65gK1EIi5gZMhUZdHMWw==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@types/react': '>=18.0.0'
+      react: '>=18.0.0'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react:
+        optional: true
+
   oxfmt@0.84.0:
     resolution: {integrity: sha512-KqySqB7PaApbMHyfqV2b1k44MkNYgRB6SxHdA/kTFvZoe5a+5rMEy9ctAi6F9xPeNfMd8ZYqNwBj8LloSn1eww==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -626,6 +646,8 @@ snapshots:
 
   '@turbo/windows-arm64@2.11.13':
     optional: true
+
+  jotai@3.1.1: {}
 
   oxfmt@0.84.0:
     dependencies:

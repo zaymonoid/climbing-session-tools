@@ -1,4 +1,5 @@
 import { createStore } from 'jotai/vanilla'
+import { celebrate } from './effects.js'
 import { GRADES, TYPES, asText, clock, count, dayLabel, hms, noun } from './session.js'
 import {
   copyResultAtom,
@@ -58,16 +59,20 @@ function renderSummary() {
   ).join('')
 }
 
+// The buttons are built once and only their counts change, so a tap's effect is never cut short.
+$('grades').innerHTML = GRADES.map(
+  (g) =>
+    `<div class="r"><span class="g">V${g}</span>${TYPES.map(
+      ([r, label, c]) =>
+        `<button class="act ${c}" data-g="${g}" data-r="${r}"><span class="lab">${r === 'flash' ? BOLT : ''}${label}</span><sup></sup></button>`,
+    ).join('')}</div>`,
+).join('')
+
 function renderGrades() {
-  $('grades').innerHTML = get(gradesAtom)
-    .map(
-      (p) =>
-        `<div class="r"><span class="g">V${p.g}</span>${TYPES.map(
-          ([r, label, c]) =>
-            `<button class="act ${c}" data-g="${p.g}" data-r="${r}">${r === 'flash' ? BOLT : ''}${label}${p[r] ? `<sup>${p[r]}</sup>` : ''}</button>`,
-        ).join('')}</div>`,
-    )
-    .join('')
+  get(gradesAtom).forEach((p, i) => {
+    for (const b of $('grades').children[i].querySelectorAll('button'))
+      b.querySelector('sup').textContent = p[b.dataset.r] || ''
+  })
 }
 
 function renderUndo() {
@@ -150,10 +155,10 @@ draw(renderPast, pastAtom, viewingAtom)
 $('grades').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-g]')
   if (!b) return
-  const g = +b.dataset.g
-  if (!set(logClimbAtom, { g, r: b.dataset.r })) return
+  const { g, r } = b.dataset
+  if (!set(logClimbAtom, { g: +g, r })) return
   navigator.vibrate?.(10)
-  $('grades').children[GRADES.indexOf(g)].classList.add('pulse')
+  celebrate(b, r)
 })
 
 $('past').addEventListener('click', (e) => {

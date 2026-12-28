@@ -10,6 +10,7 @@ const JOTAI = ['vanilla.mjs', 'vanilla/internals.mjs', 'vanilla/utils.mjs'].map(
 const SHELL = [
   '/',
   '/main.js',
+  '/effects.js',
   '/state.js',
   '/storage.js',
   '/session.js',

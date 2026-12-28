@@ -138,6 +138,7 @@
         user-select: none;
         -webkit-user-select: none;
         overscroll-behavior-y: none;
+        overflow-x: clip; /* sparks can cross the edge of the screen */
       }
       .w {
         max-width: 520px;
@@ -227,8 +228,10 @@
         font-weight: 400;
         color: inherit;
       }
+      /* Above its neighbours, so sparks land on top of them. */
       .grades {
-        overflow: hidden;
+        position: relative;
+        z-index: 1;
       }
       .r {
         display: grid;
@@ -288,13 +291,20 @@
         font-weight: 700;
         font-variant-numeric: tabular-nums;
       }
-      .pulse {
-        animation: pulse 500ms ease-out;
+      /* Temporary pieces of a tap's effect; see effects.js. */
+      .fx {
+        position: absolute;
+        pointer-events: none;
       }
-      @keyframes pulse {
-        from {
-          background: var(--lit);
-        }
+      .lab {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .lab,
+      .act sup {
+        z-index: 1;
       }
       .panel {
         padding: 16px;
@@ -425,6 +435,7 @@
       /* A popup over the page, just above the capsule. Tap to dismiss. */
       .notice {
         position: fixed;
+        z-index: 2;
         bottom: calc(env(safe-area-inset-bottom) + 74px);
         left: 50%;
         transform: translateX(-50%);
@@ -443,6 +454,7 @@
       }
       .dock {
         position: fixed;
+        z-index: 2;
         bottom: calc(env(safe-area-inset-bottom) + 12px);
         left: 50%;
         transform: translateX(-50%);
@@ -492,9 +504,6 @@
       @media (prefers-reduced-motion: reduce) {
         .mix i {
           transition: none;
-        }
-        .pulse {
-          animation: none;
         }
       }
     </style>

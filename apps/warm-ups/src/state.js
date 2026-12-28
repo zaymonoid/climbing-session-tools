@@ -66,16 +66,17 @@ export const expandAtom = atom(null, (get, set, id) => set(openAtom, flip(get(op
 export const landAtom = atom(null, (get, set, i) =>
   set(spinningAtom, new Set([...get(spinningAtom)].filter((x) => x !== i))),
 );
+// Move to today's lists, unless rows are still landing on the old ones.
+export const refreshDayAtom = atom(null, (get, set) => {
+  if (!get(rollingAtom)) set(dayAtom, dayKey(new Date()));
+});
 // Reveal the next batch, spinning; returns the row indexes to animate.
 export const rollAtom = atom(null, (get, set) => {
+  set(refreshDayAtom); // in case midnight passed since the last check
   const from = get(revealedAtom),
     to = Math.min(LIST, from + BATCH),
     added = Array.from({ length: to - from }, (_, i) => from + i);
   set(spinningAtom, new Set(added));
   set(revealedAtom, to);
   return added;
-});
-// Move to today's lists, unless rows are still landing on the old ones.
-export const refreshDayAtom = atom(null, (get, set) => {
-  if (!get(rollingAtom)) set(dayAtom, dayKey(new Date()));
 });

@@ -90,20 +90,11 @@ function mulberry(a) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function shuffled(xs, rand) {
-  const a = [...xs];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = (rand() * (i + 1)) | 0;
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 // Both lists hold LIST ids. They match except that `withoutWall` has another drill in each wall drill's place.
 export function dailyLists(day) {
-  const order = shuffled(
-    DRILLS.map((d) => d.id),
-    mulberry(fnv(day)),
-  );
+  // Rank each drill by its own id and the day, so adding or moving a drill barely changes a day's list.
+  const rank = new Map(DRILLS.map((d) => [d.id, mulberry(fnv(`${day}:${d.id}`))()]));
+  const order = [...rank.keys()].toSorted((a, b) => rank.get(a) - rank.get(b));
   const withWall = order.slice(0, LIST),
     spares = order.slice(LIST).filter((id) => !isWall(id));
   return { withWall, withoutWall: withWall.map((id) => (isWall(id) ? spares.shift() : id)) };

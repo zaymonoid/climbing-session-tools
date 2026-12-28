@@ -7,6 +7,27 @@ export const TYPES = [
   ['send', 'Send', 's'],
 ]
 
+// Saved text back into sessions, or null if it isn't a history we can read.
+export const parseSessions = (text) => {
+  try {
+    const value = JSON.parse(text)
+    const isHistory = value && !Array.isArray(value) && Object.values(value).every(Array.isArray)
+    return typeof value === 'object' && isHistory ? value : null
+  } catch {
+    return null
+  }
+}
+
+export const addClimb = (sessions, day, climb) => ({
+  ...sessions,
+  [day]: [...(sessions[day] ?? []), climb],
+})
+// A day with no climbs left is dropped rather than kept empty.
+export const removeLastClimb = (sessions, day) => {
+  const { [day]: log = [], ...others } = sessions
+  return log.length > 1 ? { ...others, [day]: log.slice(0, -1) } : others
+}
+
 export const dayKey = (time) => {
   const d = new Date(time)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`

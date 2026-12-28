@@ -6,8 +6,8 @@ import {
   gradesAtom,
   lastClimbAtom,
   logClimbAtom,
+  noticeAtom,
   pastAtom,
-  refreshAtom,
   shownAtom,
   shownGradesAtom,
   summaryAtom,
@@ -126,11 +126,17 @@ function renderPast() {
       .join('') || '<div class="empty">No past sessions yet</div>'
 }
 
+function renderNotice() {
+  $('notice').hidden = !get(noticeAtom)
+  $('notice').textContent = get(noticeAtom) ?? ''
+}
+
 // Draw now, and again whenever any of the atoms change.
 function draw(render, ...atoms) {
   render()
   atoms.forEach((a) => store.sub(a, render))
 }
+draw(renderNotice, noticeAtom)
 draw(renderDate, dayAtom)
 draw(renderTimer, timerAtom)
 draw(renderSummary, summaryAtom)
@@ -145,7 +151,7 @@ $('grades').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-g]')
   if (!b) return
   const g = +b.dataset.g
-  set(logClimbAtom, { g, r: b.dataset.r })
+  if (!set(logClimbAtom, { g, r: b.dataset.r })) return
   navigator.vibrate?.(10)
   $('grades').children[GRADES.indexOf(g)].classList.add('pulse')
 })
@@ -156,6 +162,8 @@ $('past').addEventListener('click', (e) => {
   set(toggleDayAtom, b.dataset.day)
   $('hist').parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' })
 })
+
+$('notice').addEventListener('click', () => set(noticeAtom, null))
 
 $('undo').addEventListener('click', () => set(undoAtom))
 
@@ -180,7 +188,7 @@ $('copy').addEventListener('click', async () => {
 
 setInterval(() => set(tickAtom), 1000)
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') set(refreshAtom)
+  if (document.visibilityState === 'visible') set(tickAtom)
 })
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')

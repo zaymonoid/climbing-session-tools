@@ -422,6 +422,25 @@
       .past .p.on + .p {
         border-color: transparent;
       }
+      /* A popup over the page, just above the capsule. Tap to dismiss. */
+      .notice {
+        position: fixed;
+        bottom: calc(env(safe-area-inset-bottom) + 74px);
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(320px, 100% - 24px);
+        padding: 12px 16px;
+        border: 1px solid var(--axis);
+        border-radius: var(--radius-inset);
+        background: var(--surface-1);
+        box-shadow: var(--glass-shadow);
+        font-size: 13px;
+        text-align: left;
+        text-wrap: balance;
+      }
+      .notice[hidden] {
+        display: none;
+      }
       .dock {
         position: fixed;
         bottom: calc(env(safe-area-inset-bottom) + 12px);
@@ -511,6 +530,7 @@
         <div id="past"></div>
       </div>
     </div>
+    <button class="notice" id="notice" role="status" hidden></button>
     <div class="sheet dock"><button id="copy">Copy</button><button id="undo">Undo</button></div>
     <script type="importmap">
       {

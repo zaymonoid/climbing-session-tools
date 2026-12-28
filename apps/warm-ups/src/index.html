@@ -10,77 +10,178 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Drills" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1c1917" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)" />
     <style>
+      /* Tokens from grippify (packages/web-ui/src/styles.css), except the dark palette, which is a lifted graphite. Both apps carry the same copy. */
       :root {
-        --background: #fafaf9;
-        --foreground: #1c1917;
-        --card: #fff;
-        --muted: #e7e5e4;
-        --muted-foreground: #57534e;
-        --subtle-foreground: #a8a29e;
-        --border: #e7e5e4;
-        --primary: #1c1917;
-        --primary-foreground: #fafaf9;
-        --secondary: #f5f5f4;
-        --brand: #d97757;
-        --radius: 10px;
-        --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        color-scheme: light;
+        --page: #f9f9f7;
+        --surface-1: #fcfcfb;
+        --text-primary: #0b0b0b;
+        --text-secondary: #52514e;
+        --muted: #898781;
+        --axis: #c3c2b7;
+        --border: rgba(11, 11, 11, 0.1);
+        --zone-power: #2a78d6;
+        --zone-capacity: #eb6834;
+        --glass: color-mix(in oklab, var(--surface-1) 62%, transparent);
+        --glass-inset: color-mix(in oklab, var(--text-primary) 3.5%, transparent);
+        --glass-border: rgba(11, 11, 11, 0.08);
+        --glass-edge: rgba(255, 255, 255, 0.85);
+        --pill-edge: rgba(255, 255, 255, 0.45);
+        --glass-shadow: 0 10px 32px rgba(30, 30, 45, 0.09), 0 1px 2px rgba(30, 30, 45, 0.05);
+        --glass-blur: blur(26px) saturate(170%);
+        --lit: color-mix(in oklab, var(--text-primary) 13%, transparent);
+        --ambient-alpha: 5%;
+        --radius-sheet: 22px;
+        --radius-inset: 14px;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --background: #1c1917;
-          --foreground: #f5f5f4;
-          --card: #262321;
-          --muted: #3a3633;
-          --muted-foreground: #a8a29e;
-          --subtle-foreground: #78716c;
-          --border: #3a3633;
-          --primary: #f5f5f4;
-          --primary-foreground: #1c1917;
-          --secondary: #2e2a27;
+          color-scheme: dark;
+          --muted: #858a94;
+          --page: #0f1012;
+          --surface-1: #1c1e22;
+          --text-primary: #f3f4f6;
+          --text-secondary: #b0b4bc;
+          --axis: #3d414a;
+          --border: rgba(255, 255, 255, 0.08);
+          --zone-power: #3987e5;
+          --zone-capacity: #d95926;
+          --glass: color-mix(in oklab, var(--surface-1) 88%, transparent);
+          --glass-inset: color-mix(in oklab, var(--text-primary) 4.5%, transparent);
+          --glass-border: rgba(255, 255, 255, 0.08);
+          --glass-edge: rgba(255, 255, 255, 0.07);
+          --pill-edge: var(--glass-edge);
+          --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+          --ambient-alpha: 7%;
         }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        background: radial-gradient(
+            120vmax 70vmax at 50% -20vmax,
+            color-mix(in oklab, var(--text-primary) var(--ambient-alpha), transparent),
+            transparent 70%
+          )
+          no-repeat var(--page);
       }
       body {
         margin: 0;
-        background: var(--background);
-        color: var(--foreground);
-        font: 14px/1.4 var(--font-sans);
+        color: var(--text-primary);
+        font:
+          14px/1.45 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        -webkit-tap-highlight-color: transparent;
       }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      h1::after {
+        content: '.';
+        color: var(--zone-capacity);
+      }
+      .sheet {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-sheet);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+        box-shadow:
+          var(--glass-shadow),
+          inset 0 1px 0 var(--glass-edge);
+      }
+      .label {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid color-mix(in oklab, var(--zone-power) 55%, transparent);
+        outline-offset: 2px;
+      }
+
       .w {
-        max-width: 480px;
+        max-width: 520px;
         margin: 0 auto;
-        padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 14px;
+        padding: max(20px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
       }
       .h {
         display: flex;
         justify-content: space-between;
         align-items: baseline;
-      }
-      .h b {
-        font-size: 14px;
+        padding: 0 6px;
       }
       .h span {
-        color: var(--subtle-foreground);
+        color: var(--text-secondary);
+        font-size: 13px;
+      }
+      .q {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding-left: 6px;
+        color: var(--text-secondary);
+      }
+      /* Pill bar: the current choice is the lit pill. */
+      .seg {
+        display: flex;
+        gap: 2px;
+        padding: 4px;
+        border-radius: 999px;
+      }
+      .seg button {
+        min-height: 36px;
+        padding: 0 18px;
+        border-radius: 999px;
         font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        transition:
+          color 120ms,
+          background 160ms;
+      }
+      .seg button[aria-pressed='true'] {
+        color: var(--text-primary);
+        background: var(--lit);
+        box-shadow:
+          inset 0 1px 0 var(--pill-edge),
+          0 0 3px rgba(0, 0, 0, 0.12);
       }
       .list {
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
         overflow: hidden;
-        background: var(--card);
       }
       .r {
         display: flex;
-        gap: 10px;
-        padding: 10px 12px;
+        gap: 12px;
+        min-height: 48px;
+        padding: 13px 16px;
         border-top: 1px solid var(--border);
-        min-height: 22px;
-        animation: enter 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
       }
       .r:first-child {
         border-top: 0;
@@ -88,164 +189,112 @@
       .r.land,
       .r.idle {
         cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
         user-select: none;
         -webkit-user-select: none;
       }
-      @keyframes enter {
-        from {
-          opacity: 0;
-          transform: translateY(10px) scale(0.94);
-        }
-        to {
-          opacity: 1;
-          transform: none;
-        }
+      .r.land {
+        animation: land 700ms ease-out;
       }
-      .r.hidden .c {
-        border-style: dashed;
-        color: var(--subtle-foreground);
-        font-size: 10px;
+      @keyframes land {
+        from {
+          background: var(--lit);
+        }
       }
       .bar {
         height: 10px;
-        margin-top: 4px;
+        margin-top: 5px;
         border-radius: 999px;
-        background: var(--muted);
-        animation: shim 1.6s ease-in-out infinite;
-      }
-      @keyframes shim {
-        50% {
-          opacity: 0.5;
-        }
+        background: var(--glass-inset);
       }
       .r.rolling .t {
-        color: var(--muted-foreground);
-        filter: blur(0.4px);
+        color: var(--muted);
       }
       .r.rolling .c {
-        border-style: dashed;
+        border-top-color: var(--text-primary);
         animation: spin 0.8s linear infinite;
       }
       .tick {
-        animation: tick 0.09s ease-out;
+        animation: tick 90ms ease-out;
       }
       @keyframes tick {
         from {
           transform: translateY(-70%);
           opacity: 0.2;
         }
-        to {
-          transform: none;
-          opacity: 1;
-        }
-      }
-      .r.land {
-        animation: flash 0.7s ease-out both;
-      }
-      .r.land .m,
-      .r.land .c {
-        animation: pop 0.45s cubic-bezier(0.34, 1.8, 0.64, 1) both;
-        transform-origin: left center;
-      }
-      @keyframes pop {
-        0% {
-          transform: scale(0.9);
-        }
-        50% {
-          transform: scale(1.07);
-        }
-        100% {
-          transform: scale(1);
-        }
-      }
-      @keyframes flash {
-        0% {
-          background: color-mix(in srgb, var(--brand) 22%, transparent);
-        }
-        100% {
-          background: transparent;
-        }
       }
       .c {
-        width: 18px;
-        height: 18px;
         flex: none;
-        margin-top: 1px;
-        border: 1.5px solid var(--border);
-        border-radius: 50%;
         display: grid;
         place-items: center;
-        font-size: 11px;
+        width: 20px;
+        height: 20px;
+        border: 1.5px solid var(--axis);
+        border-radius: 50%;
         color: transparent;
-        cursor: pointer;
         transition:
-          background 0.2s,
-          border-color 0.2s,
-          transform 0.2s cubic-bezier(0.34, 1.8, 0.64, 1);
+          background 120ms,
+          border-color 120ms;
+      }
+      .r.hidden .c {
+        color: var(--muted);
+        font-size: 11px;
       }
       .r.done .c {
-        background: var(--brand);
-        border-color: var(--brand);
-        color: #fff;
-        transform: scale(1.15);
+        background: var(--text-primary);
+        border-color: var(--text-primary);
+        color: var(--page);
       }
-      .r.done .t {
+      .r.done .n {
         text-decoration: line-through;
-        color: var(--muted-foreground);
+        color: var(--muted);
       }
       .m {
-        min-width: 0;
         flex: 1;
+        min-width: 0;
         overflow: hidden;
       }
       .t {
-        font-size: 13px;
-        font-weight: 600;
         display: flex;
-        gap: 6px;
-        align-items: baseline;
-        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
       }
       .g {
+        flex: none;
+        padding: 0 7px;
+        border: 1px solid var(--axis);
+        border-radius: 999px;
         font-size: 10px;
-        font-weight: 500;
-        color: var(--subtle-foreground);
+        line-height: 16px;
+        font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.06em;
+        color: var(--muted);
       }
       .b {
-        font-size: 12px;
-        line-height: 1.4;
-        color: var(--muted-foreground);
-        margin-top: 2px;
         display: -webkit-box;
         -webkit-line-clamp: 1;
         -webkit-box-orient: vertical;
         overflow: hidden;
-        animation: fade 0.3s 0.15s both;
-      }
-      @keyframes fade {
-        from {
-          opacity: 0;
-        }
-        to {
-          opacity: 1;
-        }
+        margin-top: 2px;
+        font-size: 13px;
+        color: var(--text-secondary);
       }
       .r.open .b {
         -webkit-line-clamp: unset;
       }
       .v {
         display: none;
-        font-size: 12px;
-        margin-top: 6px;
-        color: var(--brand);
-        text-decoration: none;
-        font-weight: 500;
+        align-items: center;
+        gap: 5px;
+        min-height: 32px;
+        margin-top: 4px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
       }
       .r.open .v {
-        display: inline-block;
+        display: inline-flex;
       }
       .r.has {
         padding-right: 0;
@@ -253,102 +302,74 @@
       .x {
         flex: none;
         align-self: stretch;
-        width: 52px;
-        margin: -10px 0;
         display: grid;
-        place-items: center;
-        color: var(--muted-foreground);
-        cursor: pointer;
+        place-items: start center;
+        padding-top: 17px; /* centred on a closed row, and still there when it opens */
+        width: 56px;
+        margin: -13px 0 -13px -10px;
+        color: var(--text-secondary);
       }
       .x svg {
         box-sizing: content-box;
         padding: 7px;
+        border: 1px solid var(--glass-border);
         border-radius: 50%;
-        background: var(--secondary);
-        transition:
-          transform 0.2s,
-          background 0.15s;
-      }
-      .x:active svg {
-        background: var(--muted);
+        background: var(--glass-inset);
+        transition: transform 160ms;
       }
       .r.open .x svg {
         transform: rotate(180deg);
       }
-      button {
-        font: inherit;
-        font-size: 13px;
-        width: 100%;
-        padding: 9px;
-        border-radius: var(--radius);
-        border: 1px solid var(--border);
-        background: var(--primary);
-        color: var(--primary-foreground);
-        cursor: pointer;
+      .btn {
         display: flex;
-        gap: 6px;
         justify-content: center;
         align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 48px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        font-weight: 600;
         transition:
-          transform 0.15s,
-          background 0.2s;
+          transform 120ms,
+          opacity 120ms;
       }
-      button:active {
-        transform: scale(0.96);
-      }
-      button:disabled {
-        background: var(--secondary);
-        color: var(--muted-foreground);
-        cursor: default;
-        transform: none;
-      }
-      .more {
-        background: none;
-        border: 0;
-        color: var(--brand);
-        font-weight: 500;
-        padding: 6px;
-        animation: enter 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-      }
-      .more:hover {
-        text-decoration: underline;
-      }
-      .more[hidden] {
+      .btn[hidden] {
         display: none;
       }
-      .q {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        padding: 2px;
-        font-size: 13px;
-        color: var(--muted-foreground);
+      .btn:active {
+        transform: scale(0.98);
       }
-      .seg {
-        display: flex;
-        background: var(--secondary);
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        padding: 2px;
+      .btn.solid {
+        background: var(--text-primary);
+        color: var(--page);
       }
-      .seg button {
-        width: auto;
-        font-size: 12px;
-        border: 0;
-        background: none;
-        color: var(--muted-foreground);
-        padding: 4px 14px;
-        border-radius: 999px;
+      .btn.ghost,
+      .btn:disabled {
+        background: var(--glass-inset);
+        border-color: var(--glass-border);
+        color: var(--text-primary);
       }
-      .seg button[aria-pressed='true'] {
-        background: var(--card);
-        color: var(--foreground);
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-        font-weight: 500;
+      .btn:disabled {
+        color: var(--text-secondary);
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+        transform: none;
+        cursor: default;
+      }
+      @media (hover: hover) {
+        .btn.solid:not(:disabled):hover {
+          opacity: 0.85;
+        }
+        .btn.ghost:hover {
+          border-color: var(--axis);
+        }
+        .seg button:hover {
+          color: var(--text-primary);
+        }
       }
       .ic {
-        display: inline-block;
+        display: inline-grid;
       }
       .spinning .ic {
         animation: spin 0.5s linear infinite;
@@ -358,18 +379,32 @@
           transform: rotate(360deg);
         }
       }
+      @media (prefers-reduced-motion: reduce) {
+        .r.land,
+        .tick,
+        .r.rolling .c,
+        .spinning .ic {
+          animation: none;
+        }
+        .x svg {
+          transition: none;
+        }
+      }
     </style>
   </head>
   <body>
     <div class="w">
-      <div class="h"><b>Today's drills</b><span id="d"></span></div>
+      <div class="h">
+        <h1>Today's drills</h1>
+        <span id="d"></span>
+      </div>
       <div class="q" id="wall" role="group" aria-labelledby="wall-q">
         <span id="wall-q">Use board/spray wall</span>
-        <div class="seg"><button data-s="1">Yes</button><button data-s="0">No</button></div>
+        <div class="sheet seg"><button data-s="1">Yes</button><button data-s="0">No</button></div>
       </div>
-      <div class="list" id="l"></div>
-      <button id="more" class="more" hidden></button>
-      <button id="go"></button>
+      <div class="sheet list" id="l"></div>
+      <button id="more" class="btn ghost" hidden></button>
+      <button id="go" class="btn solid"></button>
     </div>
     <script type="importmap">
       {

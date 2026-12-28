@@ -3,7 +3,7 @@
 export const GRADES = [0, 1, 2, 3, 4, 5, 6, 7]
 export const TYPES = [
   ['attempt', 'Attempt', 'a'],
-  ['flash', '⚡ Flash', 'f'],
+  ['flash', 'Flash', 'f'],
   ['send', 'Send', 's'],
 ]
 
@@ -54,7 +54,7 @@ export const hms = (ms) => {
   return `${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(s).padStart(2, '0')}`
 }
 export const hhmm = (t) =>
-  new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+  new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
 export const span = (log) => (log.length ? { start: log[0].t, end: log[log.length - 1].t } : null)
 
 // What the timer shows at `now`; null before the first climb.

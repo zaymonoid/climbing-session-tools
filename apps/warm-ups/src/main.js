@@ -23,6 +23,11 @@ const $ = (id) => document.getElementById(id),
   btn = $('go'),
   more = $('more'),
   wallToggle = $('wall');
+const icon = (path, size = 16) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+const CHECK = icon('m5 12.5 4.5 4.5L19 7.5', 13),
+  PLAY = icon('M7 4v16l13-8z', 12),
+  ROLL = icon('M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5');
 const words = ['', 'one', 'two', 'three', 'four', 'five'];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lastHtml = new Map(); // skip identical rewrites, which would drop focus and restart animations
@@ -39,12 +44,12 @@ function untilMidnight() {
   return `${(s / 3600) | 0}h ${((s % 3600) / 60) | 0}m`;
 }
 const hiddenRow = (i) =>
-  `<div class="r hidden" style="animation-delay:${i * 60}ms"><div class="c">?</div><div class="m"><div class="bar" style="width:${[62, 48, 70, 40, 55][i]}%"></div></div></div>`;
+  `<div class="r hidden"><div class="c">?</div><div class="m"><div class="bar" style="width:${[62, 48, 70, 40, 55][i]}%"></div></div></div>`;
 const spinningRow =
-  '<div class="r rolling" style="animation:none"><div class="c"></div><div class="m"><div class="t"></div></div></div>';
+  '<div class="r rolling"><div class="c"></div><div class="m"><div class="t"></div></div></div>';
 const isLong = (d) => !!d.v || d.b?.length > 45;
 const drillRow = (d, how) =>
-  `<div class="r ${how}${isLong(d) ? ' has' : ''}" data-id="${d.id}"><div class="c">✓</div><div class="m"><div class="t">${d.t}${d.g ? `<span class="g">${d.g}</span>` : ''}</div>${d.b ? `<div class="b">${d.b}</div>` : ''}${d.v ? `<a class="v" href="${d.v}" target="_blank" rel="noopener">▶ See a demo</a>` : ''}</div>${isLong(d) ? '<span class="x" role="button" aria-label="Show more"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>' : ''}</div>`;
+  `<div class="r ${how}${isLong(d) ? ' has' : ''}" data-id="${d.id}"><div class="c">${CHECK}</div><div class="m"><div class="t"><span class="n">${d.t}</span>${d.g ? `<span class="g">${d.g}</span>` : ''}</div>${d.b ? `<div class="b">${d.b}</div>` : ''}${d.v ? `<a class="v" href="${d.v}" target="_blank" rel="noopener">${PLAY}See a demo</a>` : ''}</div>${isLong(d) ? '<span class="x" role="button" aria-label="Show more"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>' : ''}</div>`;
 
 // Rebuild only the rows whose content changed, so ticking doesn't replay animations and a list switch flashes just the swaps.
 let drawn = [];
@@ -84,10 +89,10 @@ function renderControls() {
   setHtml(
     btn,
     first
-      ? '<span class="ic">↻</span> Rolling…'
+      ? `<span class="ic">${ROLL}</span>Rolling…`
       : revealed
         ? `New drills in ${untilMidnight()}`
-        : '<span class="ic">✦</span> Reveal today\'s drills',
+        : "Reveal today's drills",
   );
 }
 function renderToggle() {

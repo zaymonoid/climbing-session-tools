@@ -1,7 +1,8 @@
 // The drills and the rule that picks each day's lists. No storage, no DOM.
 export const LIST = 10; // drills in a day's list
 export const BATCH = 5; // how many each roll reveals
-const WALL = 'Board/spray wall'; // tag for drills that need one; only used if the climber opts in
+// Tags drills that need a board or spray wall; only used if the climber opts in. Short, so it fits beside any title.
+const WALL = 'Board';
 // Ticks are saved by id: give new drills the next number, and never renumber or reuse one.
 export const DRILLS = [
   { id: 1, t: 'Hover hands' },

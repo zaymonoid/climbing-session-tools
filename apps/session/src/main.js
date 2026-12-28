@@ -1,5 +1,5 @@
 import { createStore } from 'jotai/vanilla'
-import { GRADES, TYPES, asText, clock, dayLabel, hhmm, hms } from './session.js'
+import { GRADES, TYPES, asText, clock, dayLabel, hms } from './session.js'
 import {
   copyResultAtom,
   dayAtom,
@@ -21,6 +21,8 @@ import {
 const store = createStore()
 const { get, set } = store
 const $ = (id) => document.getElementById(id)
+const BOLT =
+  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'
 
 // --- View: each function draws one part of the page from its atoms ---
 function renderDate() {
@@ -35,23 +37,30 @@ function renderTimer() {
   const t = get(timerAtom)
   $('timer').className = 'timer ' + (!t || t.ended ? 'idle' : 'live')
   $('tt').textContent = t ? hms(t.elapsed) : '0:00'
-  $('ts').textContent = !t
-    ? ''
-    : t.ended
-      ? `${hhmm(t.start)}–${hhmm(t.end)}`
-      : `Since ${hhmm(t.start)}`
 }
 
-function renderStats() {
+// The results in bar order, matching the segments in index.html. Here a send is one that wasn't a flash.
+const MIX = [
+  ['flash', 'flash', 'flashes'],
+  ['send', 'send', 'sends'],
+  ['attempt', 'attempt', 'attempts'],
+]
+const plural = (n, one, many) => (n === 1 ? one : many)
+
+function renderSummary() {
   const s = get(summaryAtom)
-  $('stats').innerHTML = [
-    ['Climbs', s.total, ''],
-    ['Sends', s.sends, 's'],
-    ['Flashes', s.flash, 'f'],
-    ['Top', s.top == null ? '–' : 'V' + s.top, ''],
-  ]
-    .map(([k, v, c]) => `<div class="stat ${c}"><i>${k}</i><b>${v}</b></div>`)
-    .join('')
+  $('total').textContent = s.total
+    ? `${s.total} ${plural(s.total, 'climb', 'climbs')}${s.top == null ? '' : ' · top V' + s.top}`
+    : 'Starts with your first climb'
+  MIX.forEach(([r], i) => {
+    const segment = $('mix').children[i]
+    segment.classList.toggle('on', s[r] > 0)
+    segment.style.flexGrow = s[r]
+  })
+  $('counts').innerHTML = MIX.map(
+    ([r, one, many]) =>
+      `<span class="${s[r] ? '' : 'none'}" style="--c: var(--${r})"><b>${s[r]}</b> ${plural(s[r], one, many)}</span>`,
+  ).join('')
 }
 
 function renderGrades() {
@@ -60,7 +69,7 @@ function renderGrades() {
       (p) =>
         `<div class="r"><span class="g">V${p.g}</span>${TYPES.map(
           ([r, label, c]) =>
-            `<button class="act ${c}" data-g="${p.g}" data-r="${r}">${label}${p[r] ? `<sup>${p[r]}</sup>` : ''}</button>`,
+            `<button class="act ${c}" data-g="${p.g}" data-r="${r}">${r === 'flash' ? BOLT : ''}${label}${p[r] ? `<sup>${p[r]}</sup>` : ''}</button>`,
         ).join('')}</div>`,
     )
     .join('')
@@ -76,7 +85,6 @@ function renderCopy() {
   const viewing = get(viewingAtom),
     result = get(copyResultAtom)
   $('copy').disabled = !get(shownAtom).log.length
-  $('copy').classList.toggle('ok', result === 'ok')
   $('copy').textContent =
     result === 'ok'
       ? 'Copied'
@@ -130,7 +138,7 @@ function draw(render, ...atoms) {
 }
 draw(renderDate, dayAtom)
 draw(renderTimer, timerAtom)
-draw(renderStats, summaryAtom)
+draw(renderSummary, summaryAtom)
 draw(renderGrades, gradesAtom)
 draw(renderUndo, lastClimbAtom)
 draw(renderCopy, shownAtom, copyResultAtom)

@@ -12,39 +12,63 @@
     <meta name="apple-mobile-web-app-title" content="Session" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b0d11" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)" />
     <style>
+      /* Tokens from grippify (packages/web-ui/src/styles.css), except the dark palette, which is a lifted graphite. Both apps carry the same copy. */
       :root {
-        --bg: #f3f5f8;
-        --fg: #0e1116;
-        --card: #fff;
-        --line: #e1e5eb;
-        --muted: #5b6472;
-        --subtle: #97a0ad;
-        --chip: #eaeef3;
-        --attempt: #7c8696;
-        --attempt-bg: #e9edf2;
-        --flash: #eab308;
-        --send: #16a34a;
-        --brand: #2563eb;
-        --radius: 14px;
-        --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        color-scheme: light;
+        --page: #f9f9f7;
+        --surface-1: #fcfcfb;
+        --text-primary: #0b0b0b;
+        --text-secondary: #52514e;
+        --muted: #898781;
+        --axis: #c3c2b7;
+        --border: rgba(11, 11, 11, 0.1);
+        --zone-power: #2a78d6;
+        --zone-capacity: #eb6834;
+        --glass: color-mix(in oklab, var(--surface-1) 62%, transparent);
+        --glass-inset: color-mix(in oklab, var(--text-primary) 3.5%, transparent);
+        --glass-border: rgba(11, 11, 11, 0.08);
+        --glass-edge: rgba(255, 255, 255, 0.85);
+        --pill-edge: rgba(255, 255, 255, 0.45);
+        --glass-shadow: 0 10px 32px rgba(30, 30, 45, 0.09), 0 1px 2px rgba(30, 30, 45, 0.05);
+        --glass-blur: blur(26px) saturate(170%);
+        --lit: color-mix(in oklab, var(--text-primary) 13%, transparent);
+        --ambient-alpha: 5%;
+        --radius-sheet: 22px;
+        --radius-inset: 14px;
+        /* Climb results: the only hues on the page. Attempts are neutral. */
+        --flash: #eda100;
+        --send: #1baf7a;
+        --tint: 14%;
+        --tint-text: 45%;
+        --attempt: #b9bcc2;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0b0d11;
-          --fg: #eef1f5;
-          --card: #151920;
-          --line: #252b35;
-          --muted: #9aa4b2;
-          --subtle: #626b78;
-          --chip: #1e232c;
-          --attempt: #a3adbb;
-          --attempt-bg: #1f252e;
-          --flash: #facc15;
-          --send: #22c55e;
-          --brand: #3b82f6;
+          color-scheme: dark;
+          --muted: #858a94;
+          --page: #0f1012;
+          --surface-1: #1c1e22;
+          --text-primary: #f3f4f6;
+          --text-secondary: #b0b4bc;
+          --axis: #3d414a;
+          --border: rgba(255, 255, 255, 0.08);
+          --zone-power: #3987e5;
+          --zone-capacity: #d95926;
+          --glass: color-mix(in oklab, var(--surface-1) 88%, transparent);
+          --glass-inset: color-mix(in oklab, var(--text-primary) 4.5%, transparent);
+          --glass-border: rgba(255, 255, 255, 0.08);
+          --glass-edge: rgba(255, 255, 255, 0.07);
+          --pill-edge: var(--glass-edge);
+          --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+          --ambient-alpha: 7%;
+          --flash: #ffc247;
+          --send: #3ddc97;
+          --attempt: #6f7683;
+          --tint: 15%;
+          --tint-text: 78%;
         }
       }
       * {
@@ -52,13 +76,64 @@
       }
       html {
         -webkit-text-size-adjust: 100%;
+        background: radial-gradient(
+            120vmax 70vmax at 50% -20vmax,
+            color-mix(in oklab, var(--text-primary) var(--ambient-alpha), transparent),
+            transparent 70%
+          )
+          no-repeat var(--page);
       }
       body {
         margin: 0;
-        background: var(--bg);
-        color: var(--fg);
-        font: 15px/1.4 var(--font);
+        color: var(--text-primary);
+        font:
+          14px/1.45 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
         -webkit-tap-highlight-color: transparent;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      h1::after {
+        content: '.';
+        color: var(--zone-capacity);
+      }
+      .sheet {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-sheet);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+        box-shadow:
+          var(--glass-shadow),
+          inset 0 1px 0 var(--glass-edge);
+      }
+      .label {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid color-mix(in oklab, var(--zone-power) 55%, transparent);
+        outline-offset: 2px;
+      }
+
+      body {
         touch-action: manipulation;
         user-select: none;
         -webkit-user-select: none;
@@ -67,195 +142,190 @@
       .w {
         max-width: 520px;
         margin: 0 auto;
-        padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 12px)
-          calc(env(safe-area-inset-bottom) + 88px) calc(env(safe-area-inset-left) + 12px);
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 14px;
+        padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 12px)
+          calc(env(safe-area-inset-bottom) + 84px) calc(env(safe-area-inset-left) + 12px);
       }
+
       .h {
         display: flex;
         justify-content: space-between;
-        align-items: center;
-        padding: 0 4px;
-      }
-      .h b {
-        display: block;
-        font-size: 20px;
-        letter-spacing: -0.01em;
+        align-items: baseline;
+        padding: 0 6px;
       }
       .h span {
-        color: var(--subtle);
+        color: var(--text-secondary);
         font-size: 13px;
       }
+      /* The timer leads; under it, the session's mix of results as one bar. */
+      .summary {
+        padding: 12px 16px 14px;
+      }
       .timer {
-        text-align: right;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
       }
       .timer b {
-        font-size: 22px;
+        font-size: 32px;
+        line-height: 38px;
         font-weight: 650;
+        letter-spacing: -0.025em;
         font-variant-numeric: tabular-nums;
-        letter-spacing: 0;
       }
-      /* Keep the line's height while it's empty, so starting the timer moves nothing. */
       .timer span {
-        display: block;
-        min-height: 1lh;
-      }
-      .timer.live b {
-        color: var(--brand);
+        font-size: 13px;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
       }
       .timer.idle b {
-        color: var(--subtle);
+        color: var(--muted);
       }
-      .stats {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-      }
-      .stat {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        padding: 10px 12px;
-      }
-      .stat i {
-        display: block;
-        font-style: normal;
-        font-size: 10px;
-        font-weight: 600;
-        color: var(--subtle);
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-      }
-      .stat b {
-        font-size: 22px;
-        font-variant-numeric: tabular-nums;
-        line-height: 1.2;
-      }
-      .stat.f b {
-        color: var(--flash);
-      }
-      .stat.s b {
-        color: var(--send);
-      }
-      .card {
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
+      .mix {
+        display: flex;
+        gap: 3px;
+        height: 10px;
+        margin: 10px 0;
+        border-radius: 999px;
         overflow: hidden;
-        background: var(--card);
+        background: var(--glass-inset);
+      }
+      .mix:has(.on) {
+        background: none;
+      }
+      .mix i {
+        display: none;
+        flex: 1 1 0;
+        border-radius: 2px;
+        background: var(--c);
+        transition: flex-grow 160ms;
+      }
+      .mix i.on {
+        display: block;
+      }
+      .counts {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+      .counts span:nth-child(2) {
+        text-align: center;
+      }
+      .counts span:nth-child(3) {
+        text-align: right;
+      }
+      .counts b {
+        font-weight: 650;
+        color: var(--text-primary);
+      }
+      .counts .none b {
+        font-weight: 400;
+        color: inherit;
+      }
+      .grades {
+        overflow: hidden;
       }
       .r {
         display: grid;
-        grid-template-columns: 52px 1fr 1fr 1fr;
+        grid-template-columns: 48px 1fr 1fr 1fr;
         gap: 8px;
         align-items: center;
         padding: 8px;
-        border-top: 1px solid var(--line);
+        border-top: 1px solid var(--border);
       }
       .r:first-child {
         border-top: 0;
       }
       .g {
-        font-weight: 750;
-        font-size: 18px;
+        font-weight: 700;
+        font-size: 19px;
         font-variant-numeric: tabular-nums;
         text-align: center;
       }
-      button {
-        font: inherit;
-        cursor: pointer;
-        border: 0;
-        border-radius: 11px;
-        color: inherit;
-        background: none;
-        transition:
-          transform 0.1s,
-          filter 0.15s;
-      }
-      button:active {
-        transform: scale(0.93);
-        filter: brightness(0.92);
-      }
       .act {
-        height: 52px;
-        font-size: 14px;
-        font-weight: 600;
+        --hue: var(--text-primary);
         position: relative;
-      }
-      .act.a {
-        background: var(--attempt-bg);
-        color: var(--fg);
+        height: 52px;
+        padding: 0;
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-inset);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        font-weight: 600;
+        background: var(--glass-inset);
+        transition:
+          transform 120ms,
+          border-color 120ms;
       }
       .act.f {
-        background: color-mix(in srgb, var(--flash) 22%, var(--card));
-        color: color-mix(in srgb, var(--flash) 70%, var(--fg));
+        --hue: var(--flash);
       }
       .act.s {
-        background: color-mix(in srgb, var(--send) 20%, var(--card));
-        color: color-mix(in srgb, var(--send) 75%, var(--fg));
+        --hue: var(--send);
+      }
+      .act.f,
+      .act.s {
+        background: color-mix(in oklab, var(--hue) var(--tint), transparent);
+        border-color: color-mix(in oklab, var(--hue) 26%, transparent);
+        color: color-mix(in oklab, var(--hue) var(--tint-text), var(--text-primary));
+      }
+      .act:active {
+        transform: scale(0.96);
       }
       .act sup {
         position: absolute;
-        top: 5px;
-        right: 7px;
-        font-size: 10px;
+        top: 4px;
+        right: 8px;
+        font-size: 12px;
+        line-height: 16px;
         font-weight: 700;
-        opacity: 0.7;
         font-variant-numeric: tabular-nums;
       }
       .pulse {
-        animation: pulse 0.5s ease-out;
+        animation: pulse 500ms ease-out;
       }
       @keyframes pulse {
-        0% {
-          background: color-mix(in srgb, var(--brand) 22%, transparent);
-        }
-        100% {
-          background: transparent;
+        from {
+          background: var(--lit);
         }
       }
-      .sub {
+      .panel {
+        padding: 16px;
+      }
+      .head {
         display: flex;
         justify-content: space-between;
-        align-items: baseline;
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--subtle);
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        margin: 8px 4px 0;
+        margin-bottom: 12px;
       }
-      .foot {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        margin-top: 12px;
-        font-size: 11px;
-        color: var(--subtle);
-      }
-      .foot #ht {
-        font-weight: 600;
-        color: var(--muted);
+      #ht {
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--text-secondary);
       }
       .legend {
         display: flex;
+        justify-content: flex-end;
         gap: 12px;
-        margin-left: auto;
-        font-weight: 500;
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--text-secondary);
       }
-      .legend span::before {
+      .legend span::before,
+      .counts span::before {
         content: '';
         display: inline-block;
         width: 8px;
         height: 8px;
         border-radius: 2px;
-        margin-right: 4px;
+        margin-right: 5px;
         background: var(--c);
-      }
-      .hist {
-        padding: 14px 12px 10px;
       }
       .bars {
         display: grid;
@@ -268,21 +338,18 @@
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
-        align-items: stretch;
         height: 100%;
         gap: 2px;
       }
       .col .v {
-        font-size: 11px;
+        margin-bottom: 2px;
+        font-size: 12px;
         font-weight: 600;
         text-align: center;
-        color: var(--muted);
         font-variant-numeric: tabular-nums;
-        margin-bottom: 2px;
       }
       .seg {
         border-radius: 4px;
-        transition: height 0.3s cubic-bezier(0.34, 1.3, 0.64, 1);
       }
       .seg.f {
         background: var(--flash);
@@ -292,122 +359,153 @@
       }
       .seg.a {
         background: var(--attempt);
-        opacity: 0.45;
       }
       .xl {
         display: grid;
         grid-template-columns: repeat(8, 1fr);
         gap: 8px;
         margin-top: 6px;
-        border-top: 1px solid var(--line);
         padding-top: 6px;
+        border-top: 1px solid var(--axis);
       }
       .xl span {
         text-align: center;
         font-size: 11px;
-        font-weight: 600;
+        line-height: 16px;
         color: var(--muted);
       }
-      .hist .empty {
-        height: calc(150px + 13px + 1.4 * 11px); /* the bars plus their grade labels */
+      .empty {
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+      #hist .empty {
+        height: calc(150px + 13px + 16px);
         display: grid;
         place-items: center;
-        padding: 0;
-      }
+      } /* the bars plus their grade labels */
       .past .p {
-        width: 100%;
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 8px;
-        padding: 14px 12px;
-        border-top: 1px solid var(--line);
-        border-radius: 0;
+        width: calc(100% + 16px);
+        min-height: 48px;
+        margin: 0 -8px;
+        padding: 8px;
+        border-top: 1px solid var(--border);
         text-align: left;
-        font-size: 14px;
       }
       .past .p:first-child {
         border-top: 0;
       }
+      .past .p b {
+        font-weight: 600;
+        white-space: nowrap;
+      }
       .past .p span {
-        color: var(--muted);
+        color: var(--text-secondary);
         font-size: 12px;
+        text-align: right;
         font-variant-numeric: tabular-nums;
       }
       .past .p.on {
-        background: var(--chip);
+        background: var(--lit);
+        border-radius: var(--radius-inset);
+        border-color: transparent;
       }
-      .empty {
-        padding: 14px 12px;
-        font-size: 13px;
-        color: var(--subtle);
+      .past .p.on + .p {
+        border-color: transparent;
       }
       .dock {
         position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        padding: 10px calc(env(safe-area-inset-right) + 12px)
-          calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 12px);
-        background: color-mix(in srgb, var(--bg) 82%, transparent);
-        -webkit-backdrop-filter: blur(14px);
-        backdrop-filter: blur(14px);
-        border-top: 1px solid var(--line);
-      }
-      .dock .in {
+        bottom: calc(env(safe-area-inset-bottom) + 12px);
+        left: 50%;
+        transform: translateX(-50%);
         display: grid;
-        grid-template-columns: 1fr 2fr;
-        gap: 8px;
-        max-width: 496px;
-        margin: 0 auto;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        width: min(320px, 100% - 24px);
+        padding: 4px;
+        border-radius: 999px;
+        background: color-mix(
+          in oklab,
+          var(--surface-1) 82%,
+          transparent
+        ); /* firmer than a sheet: the page scrolls under it */
       }
       .dock button {
-        height: 50px;
-        background: var(--card);
-        border: 1px solid var(--line);
-        font-size: 15px;
+        height: 44px;
+        padding: 0 6px;
+        font-size: 13px;
+        border: 1px solid var(--glass-border);
+        border-radius: 999px;
+        background: var(--glass-inset);
         font-weight: 600;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        padding: 0 10px;
+        transition:
+          transform 120ms,
+          border-color 120ms;
       }
-      .dock button.ok {
-        color: var(--send);
+      .dock button:active {
+        transform: scale(0.98);
       }
       .dock button:disabled {
-        color: var(--subtle);
+        color: var(--muted);
         transform: none;
-        filter: none;
         cursor: default;
+      }
+      @media (hover: hover) {
+        .act:hover {
+          border-color: color-mix(in oklab, var(--hue) 50%, transparent);
+        }
+        .dock button:not(:disabled):hover {
+          border-color: var(--axis);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mix i {
+          transition: none;
+        }
+        .pulse {
+          animation: none;
+        }
       }
     </style>
   </head>
   <body>
     <div class="w">
       <div class="h">
-        <div><b>Session</b><span id="d"></span></div>
-        <div class="timer" id="timer"><b id="tt"></b><span id="ts"></span></div>
+        <h1>Session</h1>
+        <span id="d"></span>
       </div>
-      <div class="stats" id="stats"></div>
-      <div class="card" id="grades"></div>
-      <div class="card hist">
+      <div class="sheet summary">
+        <div class="timer" id="timer"><b id="tt"></b><span id="total"></span></div>
+        <div class="mix" id="mix" aria-hidden="true">
+          <i style="--c: var(--flash)"></i><i style="--c: var(--send)"></i
+          ><i style="--c: var(--attempt)"></i>
+        </div>
+        <div class="counts" id="counts"></div>
+      </div>
+      <div class="sheet grades" id="grades"></div>
+      <div class="sheet panel">
+        <div class="head">
+          <h2 class="label">climbs by grade</h2>
+          <span id="ht"></span>
+        </div>
         <div id="hist"></div>
-        <div class="foot">
-          <span id="ht"></span
-          ><span class="legend"
-            ><span style="--c: var(--flash)">⚡ Flash</span
-            ><span style="--c: var(--send)">Send</span
-            ><span style="--c: var(--attempt)">Attempt</span></span
-          >
+        <div class="legend">
+          <span style="--c: var(--flash)">Flash</span><span style="--c: var(--send)">Send</span
+          ><span style="--c: var(--attempt)">Attempt</span>
         </div>
       </div>
-      <div class="sub"><span>Past sessions</span></div>
-      <div class="card past" id="past"></div>
+      <div class="sheet panel past">
+        <h2 class="label head">past sessions</h2>
+        <div id="past"></div>
+      </div>
     </div>
-    <div class="dock">
-      <div class="in"><button id="copy">Copy</button><button id="undo">Undo</button></div>
-    </div>
+    <div class="sheet dock"><button id="copy">Copy</button><button id="undo">Undo</button></div>
     <script type="importmap">
       {
         "imports": {

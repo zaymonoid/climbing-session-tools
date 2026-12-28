@@ -121,7 +121,7 @@ function renderPast() {
     get(pastAtom)
       .map(
         (p) =>
-          `<button class="p${p.day === viewing ? ' on' : ''}" data-day="${p.day}"><span><b>${dayLabel(p.day)}</b><br>${clock(p.end - p.start)}</span><span>${count(p.flash, 'flash')} · ${count(p.send, 'send')}<br>${count(p.total, 'climb')}${p.top == null ? '' : ' · top V' + p.top}</span></button>`,
+          `<button class="p${p.day === viewing ? ' on' : ''}" data-day="${p.day}"><span><b>${dayLabel(p.day)}</b><br>${clock(p.time)}</span><span>${count(p.flash, 'flash')} · ${count(p.send, 'send')}<br>${count(p.total, 'climb')}${p.top == null ? '' : ' · top V' + p.top}</span></button>`,
       )
       .join('') || '<div class="empty">No past sessions yet</div>'
 }

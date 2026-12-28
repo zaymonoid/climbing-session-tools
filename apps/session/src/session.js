@@ -69,8 +69,8 @@ export const summarize = (log) => {
 export const summarizeGrades = (log) =>
   GRADES.map((g) => ({ g, ...summarize(log.filter((e) => e.g === g)) }))
 
-// The session clock runs from the first log of the day. After a long gap with nothing logged,
-// treat the session as over and freeze at first → last log.
+// After a long gap with nothing logged, the visit to the gym is over. A later climb the same day
+// starts a new one, so the hours between are never counted.
 const IDLE_MS = 90 * 60 * 1000
 export const clock = (ms) => {
   const m = Math.floor(ms / 60000),
@@ -86,19 +86,27 @@ export const hms = (ms) => {
 }
 export const hhmm = (t) =>
   new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-export const span = (log) => (log.length ? { start: log[0].t, end: log[log.length - 1].t } : null)
 
-// What the timer shows at `now`; null before the first climb.
+// A day's visits in order: [{ start, end }]
+export const visits = (log) =>
+  log.reduce((found, { t }) => {
+    const last = found.at(-1)
+    return last && t - last.end <= IDLE_MS
+      ? [...found.slice(0, -1), { ...last, end: t }]
+      : [...found, { start: t, end: t }]
+  }, [])
+export const timeClimbing = (log) => visits(log).reduce((ms, v) => ms + v.end - v.start, 0)
+
+// What the timer shows at `now`: the latest visit, frozen once over; null before the first climb.
 export const timer = (log, now) => {
-  const sp = span(log)
-  if (!sp) return null
-  const ended = now - sp.end > IDLE_MS
-  return { ...sp, ended, elapsed: (ended ? sp.end : now) - sp.start }
+  const visit = visits(log).at(-1)
+  if (!visit) return null
+  const ended = now - visit.end > IDLE_MS
+  return { ended, elapsed: (ended ? visit.end : now) - visit.start }
 }
 
 export function asText(day, log) {
-  const s = summarize(log),
-    sp = span(log)
+  const s = summarize(log)
   const date = new Date(day + 'T12:00').toLocaleDateString(undefined, {
     weekday: 'long',
     day: 'numeric',
@@ -106,7 +114,10 @@ export function asText(day, log) {
     year: 'numeric',
   })
   const lines = [`Session · ${date}`]
-  if (sp) lines.push(`${hhmm(sp.start)}–${hhmm(sp.end)} (${clock(sp.end - sp.start)})`)
+  if (log.length) {
+    const times = visits(log).map((v) => `${hhmm(v.start)}–${hhmm(v.end)}`)
+    lines.push(`${times.join(', ')} (${clock(timeClimbing(log))})`)
+  }
   lines.push(
     `${count(s.total, 'climb')} · ${count(s.flash, 'flash')} · ${count(s.send, 'send')}${s.top == null ? '' : ' · top V' + s.top}`,
     '',

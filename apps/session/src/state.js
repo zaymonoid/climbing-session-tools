@@ -4,9 +4,9 @@ import {
   addClimb,
   dayKey,
   removeLastClimb,
-  span,
   summarize,
   summarizeGrades,
+  timeClimbing,
   timer,
 } from './session.js'
 import { historyStorage, isUnreadable } from './storage.js'
@@ -49,7 +49,7 @@ export const shownGradesAtom = atom((get) => summarizeGrades(get(shownAtom).log)
 export const pastAtom = atom((get) =>
   Object.entries(get(sessionsAtom))
     .filter(([day, log]) => day !== get(dayAtom) && log.length)
-    .map(([day, log]) => ({ day, ...span(log), ...summarize(log) }))
+    .map(([day, log]) => ({ day, time: timeClimbing(log), ...summarize(log) }))
     .toSorted((a, b) => (a.day < b.day ? 1 : -1)),
 )
 
